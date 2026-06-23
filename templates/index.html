@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>饮食记录</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --glass-bg:rgba(255,255,255,0.45);
+  --glass-border:rgba(255,255,255,0.6);
+  --glass-shadow:0 8px 32px rgba(0,0,0,0.08);
+  --glass-blur:24px;
+  --accent:#007aff;
+  --accent-light:rgba(0,122,255,0.1);
+  --text-primary:rgba(0,0,0,0.88);
+  --text-secondary:rgba(0,0,0,0.5);
+  --danger:#ff3b30;
+  --divider:rgba(0,0,0,0.08);
+  --divider-strong:rgba(0,0,0,0.14);
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif;
+  min-height:100vh;
+  background:#f2f2f7;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(120,200,255,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(174,220,255,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 80%, rgba(200,230,255,0.12) 0%, transparent 50%);
+  background-attachment:fixed;
+  color:var(--text-primary);
+  overflow-x:hidden;
+}
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.8);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.8);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  box-shadow:var(--glass-shadow);
+}
+.glass-sm{
+  background:rgba(255,255,255,0.5);
+  backdrop-filter:blur(16px) saturate(1.6);
+  -webkit-backdrop-filter:blur(16px) saturate(1.6);
+  border:1px solid rgba(255,255,255,0.55);
+  border-radius:14px;
+  box-shadow:0 4px 16px rgba(0,0,0,0.06);
+}
+.glass-btn{
+  background:rgba(255,255,255,0.5);
+  backdrop-filter:blur(12px) saturate(1.5);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5);
+  border:1px solid rgba(255,255,255,0.55);
+  border-radius:12px;
+  padding:8px 18px;
+  cursor:pointer;
+  font-size:14px;
+  color:var(--text-primary);
+  transition:all .2s ease;
+  font-weight:500;
+}
+.glass-btn:hover{
+  background:rgba(255,255,255,0.65);
+  transform:translateY(-1px);
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+}
+.glass-btn:active{transform:scale(0.97)}
+.glass-btn.primary{
+  background:rgba(0,122,255,0.12);
+  border-color:rgba(0,122,255,0.3);
+  color:#007aff;
+}
+.glass-btn.primary:hover{background:rgba(0,122,255,0.22)}
+.glass-btn.danger{
+  background:rgba(255,59,48,0.1);
+  border-color:rgba(255,59,48,0.25);
+  color:#ff3b30;
+}
+.glass-btn.danger:hover{background:rgba(255,59,48,0.2)}
+.glass-input{
+  background:rgba(255,255,255,0.45);
+  backdrop-filter:blur(10px) saturate(1.4);
+  -webkit-backdrop-filter:blur(10px) saturate(1.4);
+  border:1px solid var(--divider-strong);
+  border-radius:12px;
+  padding:10px 16px;
+  font-size:14px;
+  color:var(--text-primary);
+  outline:none;
+  transition:all .2s ease;
+  width:100%;
+}
+.glass-input:focus{
+  border-color:rgba(0,122,255,0.5);
+  background:rgba(255,255,255,0.3);
+  box-shadow:0 0 0 3px rgba(0,122,255,0.1);
+}
+.glass-input::placeholder{color:var(--text-secondary)}
+
+#app{max-width:1400px;margin:0 auto;padding:20px}
+
+.header{
+  padding:24px 32px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px;
+}
+.header h1{
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+  color:rgba(0,0,0,0.88);
+}
+.header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.toolbar{
+  padding:16px 24px;
+  margin-bottom:16px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.search-box{
+  position:relative;
+  flex:1;
+  min-width:200px;
+}
+.search-box input{padding-left:38px}
+.search-icon{
+  position:absolute;
+  left:12px;top:50%;
+  transform:translateY(-50%);
+  opacity:0.4;
+  font-size:16px;
+}
+
+.table-wrapper{
+  overflow-x:auto;
+  border-radius:20px;
+}
+table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:600px;
+}
+th{
+  padding:14px 16px;
+  font-weight:600;
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:var(--text-secondary);
+  background:rgba(255,255,255,0.35);
+  backdrop-filter:blur(12px) saturate(1.5);
+  position:sticky;
+  top:0;
+  z-index:10;
+  border-bottom:2px solid var(--divider-strong);
+}
+th:first-child{border-radius:20px 0 0 0}
+th:last-child{border-radius:0 20px 0 0}
+td{
+  padding:12px 14px;
+  border-bottom:1px solid var(--divider-strong);
+  vertical-align:top;
+  min-width:120px;
+  transition:background .15s ease;
+}
+td:hover{background:rgba(0,122,255,0.04)}
+tr:last-child td{border-bottom:none}
+
+.date-cell{
+  font-weight:600;
+  font-size:14px;
+  white-space:nowrap;
+  color:var(--text-primary);
+  text-align:center;
+  vertical-align:middle;
+}
+.date-cell .weekday{
+  font-size:11px;
+  color:var(--accent);
+  font-weight:500;
+  margin-top:2px;
+}
+.meal-cell{
+  font-size:12px;
+  color:var(--text-secondary);
+  font-weight:500;
+  white-space:nowrap;
+  text-align:center;
+  vertical-align:middle;
+  position:relative;
+}
+.meal-cell .remove-meal{
+  display:inline-block;
+  margin-left:6px;
+  cursor:pointer;
+  color:var(--danger);
+  opacity:0.5;
+  font-size:11px;
+  transition:opacity .15s;
+}
+.meal-cell .remove-meal:hover{opacity:1}
+
+.record-cell{
+  min-height:60px;
+  cursor:pointer;
+  border-radius:12px;
+  transition:all .2s ease;
+}
+.record-cell:hover{
+  background:rgba(0,122,255,0.06);
+}
+.record-content{
+  font-size:13px;
+  line-height:1.5;
+  margin-bottom:6px;
+  white-space:pre-wrap;
+  word-break:break-all;
+}
+.record-images{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.record-images img{
+  width:48px;height:48px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid var(--divider-strong);
+  cursor:pointer;
+  transition:transform .2s ease;
+}
+.record-images img:hover{transform:scale(1.1)}
+
+.add-meal-row td{
+  text-align:center;
+  vertical-align:middle;
+  padding:6px 14px;
+  border-bottom:2px solid var(--divider);
+}
+.add-meal-btn{
+  cursor:pointer;
+  color:var(--accent);
+  font-size:13px;
+  font-weight:500;
+  opacity:0.6;
+  transition:opacity .15s;
+}
+.add-meal-btn:hover{opacity:1}
+
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.2);
+  backdrop-filter:blur(12px) saturate(1.5);
+  -webkit-backdrop-filter:blur(12px) saturate(1.5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:90%;
+  max-width:520px;
+  padding:28px;
+  animation:slideUp .25s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal h3{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:20px;
+}
+.modal-actions{
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  margin-top:24px;
+}
+
+.image-preview-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(20px) saturate(1.8);
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:2000;
+  cursor:pointer;
+  animation:fadeIn .2s ease;
+}
+.image-preview-overlay img{
+  max-width:90%;
+  max-height:90%;
+  border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.4);
+}
+
+.upload-area{
+  border:2px dashed var(--divider-strong);
+  border-radius:14px;
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .2s ease;
+  color:var(--text-secondary);
+  font-size:14px;
+  margin-top:12px;
+  background:rgba(255,255,255,0.3);
+}
+.upload-area:hover{
+  border-color:var(--accent);
+  background:var(--accent-light);
+}
+.upload-area.dragging{
+  border-color:var(--accent);
+  background:var(--accent-light);
+}
+
+.existing-images{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.existing-images .img-item{
+  position:relative;
+}
+.existing-images .img-item img{
+  width:72px;height:72px;
+  object-fit:cover;
+  border-radius:10px;
+  border:1px solid var(--divider-strong);
+}
+.existing-images .img-item .del-img{
+  position:absolute;
+  top:-6px;right:-6px;
+  width:20px;height:20px;
+  border-radius:50%;
+  background:var(--danger);
+  color:#fff;
+  border:none;
+  font-size:12px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+}
+
+.manage-section{
+  padding:20px 24px;
+  margin-bottom:16px;
+}
+.manage-section h3{
+  font-size:16px;
+  font-weight:600;
+  margin-bottom:12px;
+}
+.tag-list{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:500;
+}
+.tag .remove{
+  cursor:pointer;
+  opacity:0.6;
+  transition:opacity .15s;
+}
+.tag .remove:hover{opacity:1}
+.add-tag{
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+.add-tag input{flex:1}
+
+.pagination{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:16px;
+  padding:16px;
+  margin-top:16px;
+}
+.pagination span{
+  font-size:14px;
+  color:var(--text-secondary);
+}
+
+.empty-cell{
+  color:var(--text-secondary);
+  font-size:12px;
+  opacity:0.5;
+  text-align:center;
+  padding:16px 0;
+}
+
+.custom-meal-name{
+  color:var(--accent);
+  font-weight:600;
+}
+
+@media(max-width:768px){
+  #app{padding:10px}
+  .header{padding:16px 20px}
+  .header h1{font-size:22px}
+  .modal{padding:20px}
+  th,td{padding:8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header glass">
+    <h1>🍽️ 饮食记录</h1>
+    <div class="header-actions">
+      <button class="glass-btn" @click="showManage=!showManage">
+        {{ showManage ? '收起管理' : '⚙️ 管理成员' }}
+      </button>
+    </div>
+  </div>
+
+  <div v-if="showManage" class="manage-section glass">
+    <h3>👤 成员管理</h3>
+    <div class="tag-list">
+      <span class="tag glass-sm" v-for="m in members" :key="m.id">
+        {{ m.name }}
+        <span class="remove" @click="removeMember(m.id)">✕</span>
+      </span>
+    </div>
+    <div class="add-tag">
+      <input class="glass-input" v-model="newMemberName" placeholder="添加成员..." @keyup.enter="addMember" style="max-width:200px">
+      <button class="glass-btn primary" @click="addMember">添加</button>
+    </div>
+    <p style="margin-top:14px;font-size:12px;color:var(--text-secondary)">
+      💡 提示：早餐/午餐/晚餐为固定餐次，如需加餐可在表格中点击「+ 加餐」自行添加
+    </p>
+  </div>
+
+  <div class="toolbar glass">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input class="glass-input" v-model="keyword" placeholder="搜索饮食记录..." @keyup.enter="searchRecords">
+    </div>
+    <button class="glass-btn primary" @click="searchRecords">搜索</button>
+    <button class="glass-btn" @click="resetSearch">重置</button>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+      <button class="glass-btn" @click="prevWeek">◀</button>
+      <span style="font-size:13px;color:var(--text-secondary);white-space:nowrap">
+        {{ weekLabel }}
+      </span>
+      <button class="glass-btn" @click="nextWeek">▶</button>
+      <button class="glass-btn primary" @click="goToday">今天</button>
+    </div>
+  </div>
+
+  <div class="table-wrapper glass">
+    <table>
+      <thead>
+        <tr>
+          <th style="min-width:90px">日期</th>
+          <th style="min-width:70px">餐次</th>
+          <th v-for="m in members" :key="m.id" style="min-width:140px">{{ m.name }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <template v-for="(day, di) in weekDays" :key="day.date">
+          <tr v-for="(mealKey, mki) in getMealRowsForDate(day.date)" :key="day.date + '-' + mealKey">
+            <td v-if="mki === 0" :rowspan="getMealRowsForDate(day.date).length + 1" class="date-cell">
+              {{ day.label }}
+              <div class="weekday">{{ day.weekday }}</div>
+            </td>
+            <td class="meal-cell">
+              <span :class="{'custom-meal-name': !isDefaultMeal(mealKey)}">{{ mealKey }}</span>
+              <span v-if="!isDefaultMeal(mealKey)" class="remove-meal" @click="removeCustomMeal(day.date, mealKey)" title="删除此加餐">✕</span>
+            </td>
+            <td v-for="m in members" :key="m.id" class="record-cell"
+                @click="openEditor(day.date, mealKey, m.id)">
+              <template v-if="getRecord(day.date, mealKey, m.id)">
+                <div class="record-content">{{ getRecord(day.date, mealKey, m.id).content }}</div>
+                <div class="record-images" v-if="getRecord(day.date, mealKey, m.id).images.length">
+                  <img v-for="img in getRecord(day.date, mealKey, m.id).images" :key="img.id"
+                       :src="'/uploads/' + img.filename"
+                       @click.stop="previewImage('/uploads/' + img.filename)">
+                </div>
+              </template>
+              <div v-else class="empty-cell">+</div>
+            </td>
+          </tr>
+          <tr class="add-meal-row">
+            <td class="add-meal-btn" @click="promptCustomMeal(day.date)">+ 加餐</td>
+            <td v-for="m in members" :key="m.id"></td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination glass-sm">
+    <button class="glass-btn" @click="prevWeek">◀ 上一周</button>
+    <span>{{ weekLabel }}</span>
+    <button class="glass-btn" @click="nextWeek">下一周 ▶</button>
+  </div>
+
+  <div class="modal-overlay" v-if="editor.show" @click.self="closeEditor">
+    <div class="modal glass">
+      <h3>{{ editor.dateLabel }} · {{ editor.mealName }} · {{ editor.memberName }}</h3>
+      <textarea class="glass-input" v-model="editor.content" rows="4"
+                placeholder="记录饮食内容..." style="resize:vertical"></textarea>
+
+      <div class="existing-images" v-if="editor.images.length">
+        <div class="img-item" v-for="img in editor.images" :key="img.id">
+          <img :src="'/uploads/' + img.filename" @click="previewImage('/uploads/' + img.filename)">
+          <button class="del-img" @click="deleteImage(img.id)">✕</button>
+        </div>
+      </div>
+
+      <div class="upload-area" :class="{dragging: editor.dragging}"
+           @dragover.prevent="editor.dragging=true"
+           @dragleave="editor.dragging=false"
+           @drop.prevent="handleDrop"
+           @click="$refs.fileInput.click()">
+        📷 点击或拖拽上传图片
+      </div>
+      <input ref="fileInput" type="file" accept="image/*" multiple style="display:none" @change="handleFileSelect">
+
+      <div class="modal-actions">
+        <button class="glass-btn" @click="closeEditor">取消</button>
+        <button class="glass-btn primary" @click="saveRecord">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-preview-overlay" v-if="previewUrl" @click="previewUrl=''">
+    <img :src="previewUrl">
+  </div>
+</div>
+
+<script>
+const DEFAULT_MEALS = ['早餐', '午餐', '晚餐'];
+const WEEKDAYS = ['周日','周一','周二','周三','周四','周五','周六'];
+
+const { createApp, ref, computed, onMounted, watch } = Vue;
+
+createApp({
+  setup() {
+    const members = ref([]);
+    const customMeals = ref([]);
+    const records = ref([]);
+    const keyword = ref('');
+    const showManage = ref(false);
+    const newMemberName = ref('');
+    const weekOffset = ref(0);
+    const previewUrl = ref('');
+
+    const editor = ref({
+      show: false,
+      date: '',
+      mealKey: '',
+      memberId: null,
+      content: '',
+      images: [],
+      recordId: null,
+      dragging: false,
+      dateLabel: '',
+      mealName: '',
+      memberName: ''
+    });
+
+    const today = new Date();
+    const todayStr = fmtDate(today);
+
+    function fmtDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + dd;
+    }
+
+    const weekDays = computed(() => {
+      const now = new Date();
+      const dayOfWeek = now.getDay();
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1) + weekOffset.value * 7);
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        days.push({
+          date: fmtDate(d),
+          label: (d.getMonth() + 1) + '/' + d.getDate(),
+          weekday: WEEKDAYS[d.getDay()],
+          isToday: fmtDate(d) === todayStr
+        });
+      }
+      return days;
+    });
+
+    const weekLabel = computed(() => {
+      const days = weekDays.value;
+      return days[0].date + ' ~ ' + days[6].date;
+    });
+
+    function isDefaultMeal(key) {
+      return DEFAULT_MEALS.includes(key);
+    }
+
+    function getMealRowsForDate(date) {
+      const customs = customMeals.value
+        .filter(cm => cm.date === date)
+        .map(cm => cm.meal_key);
+      return [...DEFAULT_MEALS, ...customs];
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...opts
+      });
+      return res.json();
+    }
+
+    async function loadMembers() {
+      members.value = await api('/api/members');
+    }
+
+    async function loadCustomMeals() {
+      const days = weekDays.value;
+      const params = new URLSearchParams({
+        start: days[0].date,
+        end: days[6].date
+      });
+      customMeals.value = await api('/api/custom_meals?' + params);
+    }
+
+    async function loadRecords() {
+      const days = weekDays.value;
+      const params = new URLSearchParams({
+        start: days[0].date,
+        end: days[6].date
+      });
+      if (keyword.value) params.set('keyword', keyword.value);
+      records.value = await api('/api/records?' + params);
+    }
+
+    function getRecord(date, mealKey, memberId) {
+      return records.value.find(
+        r => r.date === date && r.meal_key === mealKey && r.member_id === memberId
+      );
+    }
+
+    function prevWeek() { weekOffset.value--; }
+    function nextWeek() { weekOffset.value++; }
+    function goToday() { weekOffset.value = 0; }
+
+    async function addMember() {
+      const name = newMemberName.value.trim();
+      if (!name) return;
+      await api('/api/members', { method: 'POST', body: JSON.stringify({ name }) });
+      newMemberName.value = '';
+      await loadMembers();
+    }
+
+    async function removeMember(id) {
+      if (!confirm('确定删除该成员？相关记录也会删除。')) return;
+      await api('/api/members/' + id, { method: 'DELETE' });
+      await loadMembers();
+      await loadRecords();
+    }
+
+    async function promptCustomMeal(date) {
+      const name = prompt('请输入餐次名称（如：加餐1、宵夜）');
+      if (!name || !name.trim()) return;
+      const trimmed = name.trim();
+      if (DEFAULT_MEALS.includes(trimmed)) {
+        alert('不能与默认餐次（早餐/午餐/晚餐）同名');
+        return;
+      }
+      await api('/api/custom_meals', {
+        method: 'POST',
+        body: JSON.stringify({ date, meal_key: trimmed })
+      });
+      await loadCustomMeals();
+    }
+
+    async function removeCustomMeal(date, mealKey) {
+      if (!confirm('确定删除"' + mealKey + '"？该天此餐次的所有记录都会删除。')) return;
+      const cm = customMeals.value.find(c => c.date === date && c.meal_key === mealKey);
+      if (cm) {
+        await api('/api/custom_meals/' + cm.id, { method: 'DELETE' });
+        await loadCustomMeals();
+        await loadRecords();
+      }
+    }
+
+    function openEditor(date, mealKey, memberId) {
+      const rec = getRecord(date, mealKey, memberId);
+      const day = weekDays.value.find(d => d.date === date);
+      const m = members.value.find(mb => mb.id === memberId);
+      editor.value = {
+        show: true,
+        date,
+        mealKey,
+        memberId,
+        content: rec ? rec.content : '',
+        images: rec ? [...rec.images] : [],
+        recordId: rec ? rec.id : null,
+        dragging: false,
+        dateLabel: day ? day.label + ' ' + day.weekday : date,
+        mealName: mealKey,
+        memberName: m ? m.name : ''
+      };
+    }
+
+    function closeEditor() {
+      editor.value.show = false;
+    }
+
+    async function saveRecord() {
+      const e = editor.value;
+      const res = await api('/api/records', {
+        method: 'POST',
+        body: JSON.stringify({
+          date: e.date,
+          meal_key: e.mealKey,
+          member_id: e.memberId,
+          content: e.content
+        })
+      });
+      e.recordId = res.id;
+      await loadRecords();
+      closeEditor();
+    }
+
+    async function uploadFiles(recordId, files) {
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        await fetch('/api/records/' + recordId + '/images', {
+          method: 'POST',
+          body: fd
+        });
+      }
+      await loadRecords();
+      const rec = getRecord(editor.value.date, editor.value.mealKey, editor.value.memberId);
+      if (rec) editor.value.images = [...rec.images];
+    }
+
+    async function handleFileSelect(e) {
+      const files = e.target.files;
+      if (!files.length) return;
+      let rid = editor.value.recordId;
+      if (!rid) {
+        const res = await api('/api/records', {
+          method: 'POST',
+          body: JSON.stringify({
+            date: editor.value.date,
+            meal_key: editor.value.mealKey,
+            member_id: editor.value.memberId,
+            content: editor.value.content
+          })
+        });
+        rid = res.id;
+        editor.value.recordId = rid;
+      }
+      await uploadFiles(rid, files);
+      e.target.value = '';
+    }
+
+    async function handleDrop(e) {
+      editor.value.dragging = false;
+      const files = e.dataTransfer.files;
+      if (!files.length) return;
+      let rid = editor.value.recordId;
+      if (!rid) {
+        const res = await api('/api/records', {
+          method: 'POST',
+          body: JSON.stringify({
+            date: editor.value.date,
+            meal_key: editor.value.mealKey,
+            member_id: editor.value.memberId,
+            content: editor.value.content
+          })
+        });
+        rid = res.id;
+        editor.value.recordId = rid;
+      }
+      await uploadFiles(rid, files);
+    }
+
+    async function deleteImage(imgId) {
+      await api('/api/images/' + imgId, { method: 'DELETE' });
+      await loadRecords();
+      const rec = getRecord(editor.value.date, editor.value.mealKey, editor.value.memberId);
+      if (rec) editor.value.images = [...rec.images];
+      else editor.value.images = [];
+    }
+
+    function previewImage(url) {
+      previewUrl.value = url;
+    }
+
+    function searchRecords() { loadRecords(); }
+    function resetSearch() { keyword.value = ''; loadRecords(); }
+
+    async function loadAll() {
+      await loadMembers();
+      await Promise.all([loadCustomMeals(), loadRecords()]);
+    }
+
+    onMounted(() => { loadAll(); });
+
+    watch(weekOffset, () => { loadAll(); });
+
+    return {
+      members, customMeals, records, keyword, showManage,
+      newMemberName, weekOffset, previewUrl,
+      editor, weekDays, weekLabel,
+      isDefaultMeal, getMealRowsForDate, getRecord,
+      prevWeek, nextWeek, goToday,
+      addMember, removeMember,
+      promptCustomMeal, removeCustomMeal,
+      openEditor, closeEditor, saveRecord,
+      handleFileSelect, handleDrop, deleteImage,
+      previewImage, searchRecords, resetSearch
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
