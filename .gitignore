@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 diet.db
 .DS_Store
+config.py
+.env
+logs/
+.idea/

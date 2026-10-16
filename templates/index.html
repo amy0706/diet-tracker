@@ -2,853 +2,2242 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>饮食记录</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>轻食光 · 饮食记录</title>
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --glass-bg:rgba(255,255,255,0.45);
-  --glass-border:rgba(255,255,255,0.6);
-  --glass-shadow:0 8px 32px rgba(0,0,0,0.08);
-  --glass-blur:24px;
-  --accent:#007aff;
-  --accent-light:rgba(0,122,255,0.1);
-  --text-primary:rgba(0,0,0,0.88);
-  --text-secondary:rgba(0,0,0,0.5);
-  --danger:#ff3b30;
-  --divider:rgba(0,0,0,0.08);
-  --divider-strong:rgba(0,0,0,0.14);
-}
-body{
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif;
-  min-height:100vh;
-  background:#f2f2f7;
-  background-image:
-    radial-gradient(ellipse at 20% 50%, rgba(120,200,255,0.18) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(174,220,255,0.15) 0%, transparent 50%),
-    radial-gradient(ellipse at 60% 80%, rgba(200,230,255,0.12) 0%, transparent 50%);
-  background-attachment:fixed;
-  color:var(--text-primary);
-  overflow-x:hidden;
-}
-.glass{
-  background:var(--glass-bg);
-  backdrop-filter:blur(var(--glass-blur)) saturate(1.8);
-  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.8);
-  border:1px solid var(--glass-border);
-  border-radius:20px;
-  box-shadow:var(--glass-shadow);
-}
-.glass-sm{
-  background:rgba(255,255,255,0.5);
-  backdrop-filter:blur(16px) saturate(1.6);
-  -webkit-backdrop-filter:blur(16px) saturate(1.6);
-  border:1px solid rgba(255,255,255,0.55);
-  border-radius:14px;
-  box-shadow:0 4px 16px rgba(0,0,0,0.06);
-}
-.glass-btn{
-  background:rgba(255,255,255,0.5);
-  backdrop-filter:blur(12px) saturate(1.5);
-  -webkit-backdrop-filter:blur(12px) saturate(1.5);
-  border:1px solid rgba(255,255,255,0.55);
-  border-radius:12px;
-  padding:8px 18px;
-  cursor:pointer;
-  font-size:14px;
-  color:var(--text-primary);
-  transition:all .2s ease;
-  font-weight:500;
-}
-.glass-btn:hover{
-  background:rgba(255,255,255,0.65);
-  transform:translateY(-1px);
-  box-shadow:0 4px 12px rgba(0,0,0,0.08);
-}
-.glass-btn:active{transform:scale(0.97)}
-.glass-btn.primary{
-  background:rgba(0,122,255,0.12);
-  border-color:rgba(0,122,255,0.3);
-  color:#007aff;
-}
-.glass-btn.primary:hover{background:rgba(0,122,255,0.22)}
-.glass-btn.danger{
-  background:rgba(255,59,48,0.1);
-  border-color:rgba(255,59,48,0.25);
-  color:#ff3b30;
-}
-.glass-btn.danger:hover{background:rgba(255,59,48,0.2)}
-.glass-input{
-  background:rgba(255,255,255,0.45);
-  backdrop-filter:blur(10px) saturate(1.4);
-  -webkit-backdrop-filter:blur(10px) saturate(1.4);
-  border:1px solid var(--divider-strong);
-  border-radius:12px;
-  padding:10px 16px;
-  font-size:14px;
-  color:var(--text-primary);
-  outline:none;
-  transition:all .2s ease;
-  width:100%;
-}
-.glass-input:focus{
-  border-color:rgba(0,122,255,0.5);
-  background:rgba(255,255,255,0.3);
-  box-shadow:0 0 0 3px rgba(0,122,255,0.1);
-}
-.glass-input::placeholder{color:var(--text-secondary)}
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    background:#e9ede2; color:#26332a; -webkit-font-smoothing:antialiased;
+  }
+  input, textarea, select, button { font-family:inherit; color:inherit; }
+  button { border:none; background:none; cursor:pointer; }
 
-#app{max-width:1400px;margin:0 auto;padding:20px}
+  .app {
+    max-width:430px; height:100vh; height:100dvh; margin:0 auto; background:#f5f7f0;
+    display:flex; flex-direction:column; position:relative; overflow:hidden;
+    box-shadow:0 30px 60px rgba(38,51,42,.15);
+  }
+  .screen { flex:1; overflow-y:auto; scrollbar-width:none; padding:12px 18px 0; display:flex; flex-direction:column; gap:12px; }
+  .screen::-webkit-scrollbar { display:none; }
 
-.header{
-  padding:24px 32px;
-  margin-bottom:20px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:16px;
-}
-.header h1{
-  font-size:28px;
-  font-weight:700;
-  letter-spacing:-0.5px;
-  color:rgba(0,0,0,0.88);
-}
-.header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  /* ===== 今日 ===== */
+  .date-row { display:flex; align-items:flex-end; justify-content:space-between; padding:4px 4px 0; }
+  .date-title { font-size:24px; font-weight:800; letter-spacing:-0.5px; }
+  .date-sub { font-size:12px; color:#7a8771; margin-top:3px; }
+  .date-sub b { color:#2e7d4f; }
+  .day-nav { display:flex; gap:8px; align-items:center; }
+  .day-arrow {
+    width:32px; height:32px; border-radius:12px; background:#fff; color:#2e7d4f;
+    display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700;
+    box-shadow:0 2px 8px rgba(38,51,42,.08); cursor:pointer;
+  }
+  .day-arrow:active { transform:scale(.92); }
+  .today-pill {
+    height:32px; padding:0 14px; border-radius:12px; background:#2e7d4f; color:#f5f7f0;
+    display:flex; align-items:center; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .today-pill:active { transform:scale(.92); }
 
-.toolbar{
-  padding:16px 24px;
-  margin-bottom:16px;
-  display:flex;
-  gap:12px;
-  align-items:center;
-  flex-wrap:wrap;
-}
-.search-box{
-  position:relative;
-  flex:1;
-  min-width:200px;
-}
-.search-box input{padding-left:38px}
-.search-icon{
-  position:absolute;
-  left:12px;top:50%;
-  transform:translateY(-50%);
-  opacity:0.4;
-  font-size:16px;
-}
+  .hero {
+    background:linear-gradient(135deg, #2e7d4f 0%, #3f9264 100%);
+    border-radius:26px; padding:12px 18px 10px; color:#f5f7f0;
+    display:flex; align-items:center; gap:18px;
+    box-shadow:0 10px 24px rgba(46,125,79,.28);
+  }
+  .ring-box { position:relative; width:112px; height:112px; flex-shrink:0; }
+  .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring-num { font-size:21px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-0.5px; }
+  .ring-label { font-size:10px; opacity:.85; margin-top:2px; }
+  .hero-stats { flex:1; display:flex; flex-direction:column; gap:9px; min-width:0; }
+  .hstat { display:flex; align-items:center; gap:12px; }
+  .hstat-dot { width:10px; height:10px; border-radius:4px; flex-shrink:0; }
+  .hstat-text { flex:1; min-width:0; }
+  .hstat-label { font-size:11px; opacity:.8; }
+  .hstat-num { font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .hstat-num small { font-size:10px; font-weight:500; opacity:.75; }
+  .hero-goal { font-size:10px; opacity:.75; padding-left:20px; margin-top:2px; }
 
-.table-wrapper{
-  overflow-x:auto;
-  border-radius:20px;
-}
-table{
-  width:100%;
-  border-collapse:separate;
-  border-spacing:0;
-  min-width:600px;
-}
-th{
-  padding:14px 16px;
-  font-weight:600;
-  font-size:13px;
-  text-transform:uppercase;
-  letter-spacing:0.5px;
-  color:var(--text-secondary);
-  background:rgba(255,255,255,0.35);
-  backdrop-filter:blur(12px) saturate(1.5);
-  position:sticky;
-  top:0;
-  z-index:10;
-  border-bottom:2px solid var(--divider-strong);
-}
-th:first-child{border-radius:20px 0 0 0}
-th:last-child{border-radius:0 20px 0 0}
-td{
-  padding:12px 14px;
-  border-bottom:1px solid var(--divider-strong);
-  vertical-align:top;
-  min-width:120px;
-  transition:background .15s ease;
-}
-td:hover{background:rgba(0,122,255,0.04)}
-tr:last-child td{border-bottom:none}
+  .section-head { display:flex; align-items:baseline; justify-content:space-between; padding:0 4px; }
+  .section-title { font-size:16px; font-weight:800; }
+  .section-more { font-size:11px; color:#7a8771; }
 
-.date-cell{
-  font-weight:600;
-  font-size:14px;
-  white-space:nowrap;
-  color:var(--text-primary);
-  text-align:center;
-  vertical-align:middle;
-}
-.date-cell .weekday{
-  font-size:11px;
-  color:var(--accent);
-  font-weight:500;
-  margin-top:2px;
-}
-.meal-cell{
-  font-size:12px;
-  color:var(--text-secondary);
-  font-weight:500;
-  white-space:nowrap;
-  text-align:center;
-  vertical-align:middle;
-  position:relative;
-}
-.meal-cell .remove-meal{
-  display:inline-block;
-  margin-left:6px;
-  cursor:pointer;
-  color:var(--danger);
-  opacity:0.5;
-  font-size:11px;
-  transition:opacity .15s;
-}
-.meal-cell .remove-meal:hover{opacity:1}
+  .meal {
+    background:#fff; border-radius:22px; padding:10px 15px;
+    display:flex; flex-direction:column; gap:10px;
+    box-shadow:0 3px 12px rgba(38,51,42,.06); cursor:pointer;
+  }
+  .meal:active { transform:scale(.985); }
+  .meal-top { display:flex; align-items:center; gap:10px; }
+  .meal-ico {
+    width:34px; height:34px; border-radius:12px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .meal-name { flex:1; min-width:0; }
+  .meal-name b { font-size:15px; display:block; }
+  .meal-name span { font-size:11px; color:#7a8771; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .meal-kcal { font-size:16px; font-weight:800; color:#e8833a; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .meal-kcal small { font-size:10px; font-weight:600; color:#a99a83; }
+  .meal-body { display:flex; gap:8px; align-items:center; }
+  .meal-text {
+    flex:1; min-width:0; font-size:13px; line-height:1.6; color:#46543f;
+    overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+  .thumbs { display:flex; gap:6px; flex-shrink:0; }
+  .thumb {
+    width:48px; height:48px; border-radius:13px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .thumb img { width:100%; height:100%; object-fit:cover; }
+  .meal-pending {
+    border:1.5px dashed #c3cdb6; background:transparent; box-shadow:none;
+    align-items:center; padding:12px; gap:6px; flex-direction:row;
+  }
+  .meal-pending .plus {
+    width:30px; height:30px; border-radius:50%; background:#dcead9; color:#2e7d4f;
+    display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:700; flex-shrink:0;
+  }
+  .meal-pending span { font-size:13px; color:#7a8771; }
 
-.record-cell{
-  min-height:60px;
-  cursor:pointer;
-  border-radius:12px;
-  transition:all .2s ease;
-}
-.record-cell:hover{
-  background:rgba(0,122,255,0.06);
-}
-.record-content{
-  font-size:13px;
-  line-height:1.5;
-  margin-bottom:6px;
-  white-space:pre-wrap;
-  word-break:break-all;
-}
-.record-images{
-  display:flex;
-  gap:6px;
-  flex-wrap:wrap;
-}
-.record-images img{
-  width:48px;height:48px;
-  object-fit:cover;
-  border-radius:8px;
-  border:1px solid var(--divider-strong);
-  cursor:pointer;
-  transition:transform .2s ease;
-}
-.record-images img:hover{transform:scale(1.1)}
+  .lb { background:#fff; border-radius:22px; padding:13px 15px; box-shadow:0 3px 12px rgba(38,51,42,.06); }
+  .lb-row { display:flex; align-items:center; gap:10px; padding:5px 0; }
+  .lb-rank { width:22px; font-size:13px; font-weight:800; color:#a9b49c; text-align:center; flex-shrink:0; }
+  .lb-rank.first { color:#e8833a; }
+  .lb-name { width:52px; font-size:13px; font-weight:600; flex-shrink:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-track { flex:1; height:8px; border-radius:5px; background:#eef1e6; overflow:hidden; }
+  .lb-fill { height:100%; border-radius:5px; }
+  .lb-num { width:64px; text-align:right; font-size:12px; font-weight:700; color:#46543f; font-variant-numeric:tabular-nums; flex-shrink:0; }
+  .lb-num small { color:#a9b49c; font-weight:500; }
+  .mini-rank { display:flex; }
+  .mr-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; }
+  .mr-item + .mr-item { border-left:1px solid #eef1e6; }
+  .mr-medal { font-size:13px; line-height:1.2; }
+  .mr-name { font-size:11px; color:#7a8771; }
+  .mr-num { font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .mr-num small { font-size:9px; font-weight:500; color:#a9b49c; }
 
-.add-meal-row td{
-  text-align:center;
-  vertical-align:middle;
-  padding:6px 14px;
-  border-bottom:2px solid var(--divider);
-}
-.add-meal-btn{
-  cursor:pointer;
-  color:var(--accent);
-  font-size:13px;
-  font-weight:500;
-  opacity:0.6;
-  transition:opacity .15s;
-}
-.add-meal-btn:hover{opacity:1}
+  /* ===== Tab Bar ===== */
+  .tabbar {
+    flex-shrink:0; height:62px; background:rgba(255,255,255,.96);
+    border-top:1px solid #e6ebdd; display:flex; padding:6px 6px 12px;
+  }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; justify-content:center; min-width:0; cursor:pointer; }
+  .tab .ti { font-size:19px; line-height:1; filter:grayscale(.7) opacity(.55); }
+  .tab .tt { font-size:10px; color:#a9b49c; font-weight:600; }
+  .tab.on .tt { color:#2e7d4f; }
+  .tab.on .ti { filter:none; transform:translateY(-1px); }
+  .tab.on { position:relative; }
+  .tab.on::before { content:''; position:absolute; top:-6px; width:22px; height:3px; border-radius:2px; background:#2e7d4f; }
 
-.modal-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.2);
-  backdrop-filter:blur(12px) saturate(1.5);
-  -webkit-backdrop-filter:blur(12px) saturate(1.5);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  z-index:1000;
-  animation:fadeIn .2s ease;
-}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{
-  width:90%;
-  max-width:520px;
-  padding:28px;
-  animation:slideUp .25s ease;
-}
-@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.modal h3{
-  font-size:20px;
-  font-weight:700;
-  margin-bottom:20px;
-}
-.modal-actions{
-  display:flex;
-  gap:10px;
-  justify-content:flex-end;
-  margin-top:24px;
-}
+  /* ===== 记录弹层 ===== */
+  .overlay {
+    position:absolute; inset:0; z-index:50; background:rgba(38,51,42,.45);
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .sheet {
+    background:#f5f7f0; border-radius:28px 28px 0 0; padding:10px 20px 26px;
+    display:flex; flex-direction:column; gap:12px; max-height:88%; overflow-y:auto; scrollbar-width:none;
+    animation:sheetUp .28s cubic-bezier(.32,.72,.3,1);
+  }
+  .sheet::-webkit-scrollbar { display:none; }
+  @keyframes sheetUp { from { transform:translateY(40px); opacity:.4; } to { transform:translateY(0); opacity:1; } }
+  .grabber { width:38px; height:4px; border-radius:3px; background:#c9d2bc; margin:0 auto 2px; }
+  .sheet-head { display:flex; align-items:center; gap:10px; }
+  .sheet-ico { width:40px; height:40px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+  .sheet-title { flex:1; min-width:0; }
+  .sheet-title b { font-size:16px; display:block; }
+  .sheet-title span { font-size:11px; color:#7a8771; }
+  .sheet-close { width:30px; height:30px; border-radius:50%; background:#e6ebdd; color:#7a8771; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; cursor:pointer; }
+  .sheet-input {
+    background:#fff; border-radius:16px; padding:12px 14px; font-size:13px; line-height:1.6;
+    color:#46543f; min-height:66px; border:1px solid #e3e8d8; resize:none; outline:none; width:100%;
+  }
+  .sheet-input:focus { border-color:#2e7d4f; }
+  .mchips { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+  .mchips::-webkit-scrollbar { display:none; }
+  .mchip {
+    flex-shrink:0; display:flex; align-items:center; gap:5px; height:32px; padding:0 12px;
+    border-radius:999px; background:#e6ebdd; color:#7a8771; font-size:12px; font-weight:700; cursor:pointer;
+  }
+  .mchip.on { background:#2e7d4f; color:#f5f7f0; }
+  .mchip .dot { width:8px; height:8px; border-radius:50%; }
+  .mchip.on .dot { background:#f5f7f0 !important; }
+  .ai-row { display:flex; gap:8px; }
+  .ai-btn {
+    flex:1; height:36px; border-radius:13px; background:#eef3e4; color:#2e7d4f;
+    display:flex; align-items:center; justify-content:center; gap:5px; font-size:12px; font-weight:700;
+    border:1px solid #d8e2c8; white-space:nowrap;
+  }
+  .ai-btn:disabled { opacity:.5; }
+  .sheet-photos { display:flex; gap:8px; flex-wrap:wrap; }
+  .photo { width:60px; height:60px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:24px; position:relative; overflow:hidden; background:#eef1e6; }
+  .photo img { width:100%; height:100%; object-fit:cover; }
+  .photo-del {
+    position:absolute; top:-5px; right:-5px; width:18px; height:18px; border-radius:50%;
+    background:#d9573b; color:#fff; font-size:10px; display:flex; align-items:center; justify-content:center; z-index:2; cursor:pointer;
+  }
+  .photo-add { border:1.5px dashed #c3cdb6; color:#a9b49c; font-size:22px; cursor:pointer; }
+  .photo-add:active { transform:scale(.94); }
+  .kcal-row { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #e3e8d8; border-radius:16px; padding:10px 14px; }
+  .kcal-row label { font-size:12px; color:#7a8771; white-space:nowrap; }
+  .kcal-input {
+    flex:1; font-size:18px; font-weight:800; color:#e8833a; font-variant-numeric:tabular-nums;
+    border:none; outline:none; background:transparent; min-width:0; -moz-appearance:textfield;
+  }
+  .kcal-input::-webkit-outer-spin-button, .kcal-input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .kcal-row .unit { font-size:11px; color:#a99a83; }
+  .split { font-size:11px; color:#7a8771; background:#eef3e4; border-radius:8px; padding:3px 8px; white-space:nowrap; }
+  .people-row { display:flex; align-items:center; gap:10px; }
+  .people-row .lbl { font-size:11px; color:#7a8771; flex:1; }
+  .stepper { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #e3e8d8; border-radius:13px; padding:6px 14px; }
+  .stepper button { width:26px; height:26px; border-radius:9px; background:#eef3e4; color:#2e7d4f; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .stepper button:active { transform:scale(.9); }
+  .stepper .num { font-size:15px; font-weight:800; min-width:20px; text-align:center; font-variant-numeric:tabular-nums; }
+  .save-btn {
+    height:48px; border-radius:17px; background:#2e7d4f; color:#f5f7f0;
+    display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; letter-spacing:2px;
+    box-shadow:0 8px 18px rgba(46,125,79,.25); cursor:pointer;
+  }
+  .save-btn:active { transform:scale(.98); }
+  .del-btn {
+    height:44px; border-radius:15px; border:1.5px solid #e8bfb2; color:#d9573b;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; cursor:pointer;
+  }
 
-.image-preview-overlay{
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,0.5);
-  backdrop-filter:blur(20px) saturate(1.8);
-  -webkit-backdrop-filter:blur(20px) saturate(1.8);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  z-index:2000;
-  cursor:pointer;
-  animation:fadeIn .2s ease;
-}
-.image-preview-overlay img{
-  max-width:90%;
-  max-height:90%;
-  border-radius:16px;
-  box-shadow:0 20px 60px rgba(0,0,0,0.4);
-}
+  /* ===== 统计 ===== */
+  .seg { display:flex; background:#e6ebdd; border-radius:14px; padding:3px; margin:2px 4px 0; flex-shrink:0; }
+  .seg-item { flex:1; text-align:center; font-size:12px; font-weight:700; color:#7a8771; padding:7px 0; border-radius:11px; cursor:pointer; }
+  .seg-item.on { background:#fff; color:#2e7d4f; box-shadow:0 2px 6px rgba(38,51,42,.08); }
+  .chart-card { background:#fff; border-radius:22px; padding:18px 16px 14px; box-shadow:0 3px 12px rgba(38,51,42,.06); }
+  .chart-title { font-size:14px; font-weight:800; margin-bottom:2px; }
+  .chart-sub { font-size:11px; color:#7a8771; margin-bottom:14px; }
+  .bars { display:flex; align-items:flex-end; gap:8px; height:110px; padding:0 2px; }
+  .bars.month { gap:4px; }
+  .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; height:100%; justify-content:flex-end; min-width:0; }
+  .bar { width:100%; max-width:22px; border-radius:7px 7px 3px 3px; transition:height .5s ease; }
+  .bars.month .bar { max-width:100%; }
+  .bar.in { background:#3f9264; }
+  .bar.out { background:#e8b23a; margin-top:2px; }
+  .bar-day { font-size:9px; color:#a9b49c; white-space:nowrap; }
+  .chip-row { display:flex; gap:8px; }
+  .chip {
+    flex:1; background:#fff; border-radius:18px; padding:12px 8px; text-align:center;
+    box-shadow:0 3px 12px rgba(38,51,42,.06); min-width:0;
+  }
+  .chip b { font-size:16px; display:block; font-variant-numeric:tabular-nums; }
+  .chip span { font-size:10px; color:#7a8771; }
+  .chip .g { color:#2e7d4f; } .chip .o { color:#e8833a; } .chip .y { color:#c98f1b; }
 
-.upload-area{
-  border:2px dashed var(--divider-strong);
-  border-radius:14px;
-  padding:20px;
-  text-align:center;
-  cursor:pointer;
-  transition:all .2s ease;
-  color:var(--text-secondary);
-  font-size:14px;
-  margin-top:12px;
-  background:rgba(255,255,255,0.3);
-}
-.upload-area:hover{
-  border-color:var(--accent);
-  background:var(--accent-light);
-}
-.upload-area.dragging{
-  border-color:var(--accent);
-  background:var(--accent-light);
-}
+  /* ===== 运动 ===== */
+  .ex-card { background:#fff; border-radius:22px; padding:12px 15px; box-shadow:0 3px 12px rgba(38,51,42,.06); }
+  .ex-member { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .ex-member .dot { width:10px; height:10px; border-radius:4px; flex-shrink:0; }
+  .ex-member b { font-size:14px; flex:1; }
+  .ex-member .sum { font-size:13px; font-weight:800; color:#c98f1b; font-variant-numeric:tabular-nums; }
+  .ex-item { display:flex; align-items:center; gap:8px; padding:6px 4px; border-top:1px solid #f0f3ea; }
+  .ex-item .txt { flex:1; font-size:13px; color:#46543f; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ex-item .kcal { font-size:12px; font-weight:700; color:#c98f1b; font-variant-numeric:tabular-nums; }
+  .ex-item .rm { font-size:12px; color:#a9b49c; padding:2px 6px; cursor:pointer; }
+  .ex-item.edit { padding:6px 0; }
+  .ex-item.edit .txt, .ex-item.edit .kcal { background:#f5f7f0; border:1px solid #e3e8d8; border-radius:9px; padding:6px 8px; font-size:12px; outline:none; }
+  .ex-item.edit .kcal { width:70px; }
+  .ex-item.edit button { font-size:12px; font-weight:700; color:#2e7d4f; padding:4px 6px; }
+  .add-ex-btn { height:44px; border-radius:16px; background:#2e7d4f; color:#f5f7f0; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 8px 18px rgba(46,125,79,.25); }
 
-.existing-images{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-.existing-images .img-item{
-  position:relative;
-}
-.existing-images .img-item img{
-  width:72px;height:72px;
-  object-fit:cover;
-  border-radius:10px;
-  border:1px solid var(--divider-strong);
-}
-.existing-images .img-item .del-img{
-  position:absolute;
-  top:-6px;right:-6px;
-  width:20px;height:20px;
-  border-radius:50%;
-  background:var(--danger);
-  color:#fff;
-  border:none;
-  font-size:12px;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  line-height:1;
-}
+  /* ===== 家人 ===== */
+  .fm-card {
+    background:#fff; border-radius:22px; padding:14px 16px; display:flex; align-items:center; gap:12px;
+    box-shadow:0 3px 12px rgba(38,51,42,.06); cursor:pointer;
+  }
+  .fm-card:active { transform:scale(.985); }
+  .fm-avatar {
+    width:44px; height:44px; border-radius:16px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; color:#f5f7f0;
+  }
+  .fm-info { flex:1; min-width:0; }
+  .fm-info b { font-size:15px; display:flex; align-items:center; gap:6px; }
+  .fm-info span { font-size:11px; color:#7a8771; }
+  .fm-nums { display:flex; gap:14px; flex-shrink:0; }
+  .fm-num { text-align:center; }
+  .fm-num b { font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; display:block; }
+  .fm-num b.o { color:#e8833a; } .fm-num b.y { color:#c98f1b; } .fm-num b.g { color:#2e7d4f; }
+  .fm-num span { font-size:9px; color:#a9b49c; }
+  .fm-empty { text-align:center; padding:40px 0; color:#a9b49c; font-size:13px; }
 
-.manage-section{
-  padding:20px 24px;
-  margin-bottom:16px;
-}
-.manage-section h3{
-  font-size:16px;
-  font-weight:600;
-  margin-bottom:12px;
-}
-.tag-list{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:8px;
-}
-.tag{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:6px 14px;
-  border-radius:20px;
-  font-size:13px;
-  font-weight:500;
-}
-.tag .remove{
-  cursor:pointer;
-  opacity:0.6;
-  transition:opacity .15s;
-}
-.tag .remove:hover{opacity:1}
-.add-tag{
-  display:flex;
-  gap:8px;
-  margin-top:10px;
-}
-.add-tag input{flex:1}
+  /* ===== 我的 / 管理 ===== */
+  .mine-card { background:#fff; border-radius:22px; padding:16px; box-shadow:0 3px 12px rgba(38,51,42,.06); }
+  .mine-card h3 { font-size:14px; font-weight:800; margin-bottom:12px; }
+  .mine-row { display:flex; align-items:center; gap:10px; padding:9px 0; }
+  .mine-row + .mine-row { border-top:1px solid #f0f3ea; }
+  .mine-row .lbl { flex:1; font-size:13px; }
+  .mine-row .sub { font-size:11px; color:#a9b49c; }
+  .mine-btn {
+    height:34px; padding:0 14px; border-radius:11px; background:#eef3e4; color:#2e7d4f;
+    font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;
+  }
+  .mine-btn.warn { background:#fdf0ea; color:#d9573b; }
+  .mine-input {
+    height:36px; border-radius:11px; border:1px solid #e3e8d8; background:#fff; padding:0 12px;
+    font-size:13px; outline:none; min-width:0;
+  }
+  .mine-input:focus { border-color:#2e7d4f; }
+  .member-tag { display:flex; align-items:center; gap:8px; padding:9px 0; }
+  .member-tag + .member-tag { border-top:1px solid #f0f3ea; }
+  .color-picker-wrap { width:22px; height:22px; border-radius:50%; overflow:hidden; position:relative; flex-shrink:0; cursor:pointer; }
+  .color-picker-input { position:absolute; inset:-6px; opacity:0; cursor:pointer; }
+  .tag-name { flex:1; font-size:14px; font-weight:600; cursor:pointer; }
+  .tag-btns { display:flex; gap:6px; align-items:center; }
+  .tag-btns .b { font-size:11px; color:#7a8771; padding:4px 8px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .tag-btns .b.rm { color:#d9573b; }
+  .add-tag { display:flex; gap:8px; margin-top:12px; }
+  .add-tag .mine-input { flex:1; }
 
-.pagination{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:16px;
-  padding:16px;
-  margin-top:16px;
-}
-.pagination span{
-  font-size:14px;
-  color:var(--text-secondary);
-}
+  /* ===== 弹窗 ===== */
+  .center-overlay {
+    position:absolute; inset:0; z-index:60; background:rgba(38,51,42,.45);
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .dialog {
+    width:100%; max-width:320px; background:#f5f7f0; border-radius:24px; padding:20px;
+    display:flex; flex-direction:column; gap:12px; animation:sheetUp .25s cubic-bezier(.32,.72,.3,1);
+  }
+  .dialog h3 { font-size:16px; font-weight:800; text-align:center; }
+  .dialog p { font-size:13px; line-height:1.7; color:#46543f; white-space:pre-line; }
+  .dialog .dlg-input {
+    background:#fff; border:1px solid #e3e8d8; border-radius:13px; padding:11px 14px; font-size:13px;
+    outline:none; width:100%;
+  }
+  .dialog .dlg-input:focus { border-color:#2e7d4f; }
+  .dlg-actions { display:flex; gap:10px; justify-content:center; }
+  .dlg-btn {
+    flex:1; height:42px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:800; cursor:pointer;
+  }
+  .dlg-btn:disabled { opacity:.5; }
+  .dlg-btn.primary { background:#2e7d4f; color:#f5f7f0; }
+  .dlg-btn.plain { background:#fff; color:#7a8771; border:1px solid #dde3d2; }
+  .dlg-form label { font-size:11px; color:#7a8771; display:block; margin-bottom:5px; }
+  .dlg-question { width:100%; height:36px; border-radius:11px; border:1px solid #e3e8d8; background:#fff; font-size:13px; padding:0 10px; outline:none; }
+  .dlg-input[type=number] { -moz-appearance:textfield; }
 
-.empty-cell{
-  color:var(--text-secondary);
-  font-size:12px;
-  opacity:0.5;
-  text-align:center;
-  padding:16px 0;
-}
+  .toast {
+    position:absolute; top:20px; left:50%; transform:translateX(-50%) translateY(-16px);
+    background:rgba(38,51,42,.92); color:#f5f7f0; padding:10px 20px; border-radius:999px;
+    font-size:12px; font-weight:600; z-index:90; opacity:0; transition:all .3s ease; pointer-events:none;
+    max-width:90%; text-align:center;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-.custom-meal-name{
-  color:var(--accent);
-  font-weight:600;
-}
-
-@media(max-width:768px){
-  #app{padding:10px}
-  .header{padding:16px 20px}
-  .header h1{font-size:22px}
-  .modal{padding:20px}
-  th,td{padding:8px;font-size:12px}
-}
+  .img-viewer {
+    position:absolute; inset:0; z-index:80; background:rgba(0,0,0,.85);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .img-viewer img { max-width:92%; max-height:88%; border-radius:16px; }
 </style>
 </head>
 <body>
-<div id="app">
-  <div class="header glass">
-    <h1>🍽️ 饮食记录</h1>
-    <div class="header-actions">
-      <button class="glass-btn" @click="showManage=!showManage">
-        {{ showManage ? '收起管理' : '⚙️ 管理成员' }}
-      </button>
+<div id="app" class="app">
+
+  <!-- ==================== 今日 ==================== -->
+  <div class="screen" v-show="tab === 'today'">
+    <div class="date-row">
+      <div>
+        <div class="date-title">{{ dateParts.month }}月{{ dateParts.day }}日</div>
+        <div class="date-sub">{{ dateParts.weekday }} · <b>{{ dateParts.isToday ? '今天' : '查看记录' }}</b> · 第 {{ dateParts.week }} 周</div>
+      </div>
+      <div class="day-nav">
+        <div class="day-arrow" @click="shiftDate(-1)">‹</div>
+        <div class="today-pill" @click="selectedDate = todayStr; loadToday()">今天</div>
+        <div class="day-arrow" @click="shiftDate(1)">›</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="ring-box">
+        <svg width="112" height="112" viewBox="0 0 112 112">
+          <circle cx="56" cy="56" r="47" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/>
+          <circle cx="56" cy="56" r="47" fill="none" stroke="#f5f7f0" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="295.3" :stroke-dashoffset="ringOffset"
+                  transform="rotate(-90 56 56)"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num">{{ netIntake }}</div>
+          <div class="ring-label">净摄入 kcal</div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat">
+          <span class="hstat-dot" style="background:#f5f7f0"></span>
+          <div class="hstat-text">
+            <div class="hstat-label">今日摄入</div>
+            <div class="hstat-num">{{ todayIntake }} <small>kcal</small></div>
+          </div>
+        </div>
+        <div class="hstat">
+          <span class="hstat-dot" style="background:#e8b23a"></span>
+          <div class="hstat-text">
+            <div class="hstat-label">运动消耗</div>
+            <div class="hstat-num">-{{ todayBurned }} <small>kcal</small></div>
+          </div>
+        </div>
+        <div class="hero-goal">目标 {{ goal }} kcal · 已用 {{ usedPercent }}%</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">我的餐次</div>
+      <div class="section-more">
+        <span style="cursor:pointer" @click="promptCustomMeal">＋加餐</span>
+        &nbsp;·&nbsp;
+        <span style="cursor:pointer" @click="tab='family'">点击查看家人 ›</span>
+      </div>
+    </div>
+
+    <template v-for="mk in mealSlots" :key="mk">
+      <div v-if="mealHasRecords(mk)" class="meal" @click="openEditor(mk)">
+        <div class="meal-top">
+          <div class="meal-ico" :style="{background: mealMeta(mk).bg}">{{ mealMeta(mk).emoji }}</div>
+          <div class="meal-name">
+            <b>{{ mk }}</b>
+            <span>{{ mealMembers(mk) }}</span>
+          </div>
+          <div class="meal-kcal">{{ mealKcal(mk) }} <small>kcal</small></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-text">{{ mealText(mk) }}</div>
+          <div class="thumbs" v-if="mealImages(mk).length">
+            <div class="thumb" v-for="(img, i) in mealImages(mk).slice(0,2)" :key="img.id"
+                 :style="img.emoji ? {background: img.bg} : {}">
+              <template v-if="img.emoji">{{ img.emoji }}</template>
+              <img v-else :src="'/uploads/' + img.filename" @click.stop="previewFile(img)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div v-else class="meal meal-pending" @click="openEditor(mk)">
+        <div class="plus">＋</div>
+        <span>{{ mk }} · 待记录，点这里记一笔</span>
+      </div>
+    </template>
+
+    <div class="lb">
+      <div class="section-head" style="margin-bottom:8px">
+        <div class="section-title">今日家庭排行</div>
+        <div class="section-more">按摄入</div>
+      </div>
+      <div class="mini-rank" v-if="todayRank.length">
+        <div class="mr-item" v-for="(item, idx) in todayRank" :key="item.member_id">
+          <span class="mr-medal">{{ ['🥇','🥈','🥉'][idx] || (idx+1) }}</span>
+          <span class="mr-name">{{ item.member_name }}</span>
+          <span class="mr-num">{{ item.calories }} <small>kcal</small></span>
+        </div>
+      </div>
+      <div class="fm-empty" v-else style="padding:14px 0;font-size:12px">今天还没有记录～</div>
     </div>
   </div>
 
-  <div v-if="showManage" class="manage-section glass">
-    <h3>👤 成员管理</h3>
-    <div class="tag-list">
-      <span class="tag glass-sm" v-for="m in members" :key="m.id">
-        {{ m.name }}
-        <span class="remove" @click="removeMember(m.id)">✕</span>
-      </span>
+  <!-- ==================== 运动 ==================== -->
+  <div class="screen" v-show="tab === 'exercise'">
+    <div class="date-row">
+      <div>
+        <div class="date-title">运动</div>
+        <div class="date-sub">{{ dateParts.month }}月{{ dateParts.day }}日 · 消耗 {{ todayBurned }} kcal</div>
+      </div>
+      <div class="day-nav">
+        <div class="day-arrow" @click="shiftDate(-1)">‹</div>
+        <div class="today-pill" @click="selectedDate = todayStr; loadToday()">今天</div>
+        <div class="day-arrow" @click="shiftDate(1)">›</div>
+      </div>
     </div>
-    <div class="add-tag">
-      <input class="glass-input" v-model="newMemberName" placeholder="添加成员..." @keyup.enter="addMember" style="max-width:200px">
-      <button class="glass-btn primary" @click="addMember">添加</button>
-    </div>
-    <p style="margin-top:14px;font-size:12px;color:var(--text-secondary)">
-      💡 提示：早餐/午餐/晚餐为固定餐次，如需加餐可在表格中点击「+ 加餐」自行添加
-    </p>
+
+    <template v-for="m in members" :key="m.id">
+      <div class="ex-card" v-if="getMemberExercises(m.id).length">
+        <div class="ex-member">
+          <span class="dot" :style="{background: getMemberColor(m.id).dot}"></span>
+          <b>{{ m.name }}</b>
+          <span class="sum">-{{ sumExercises(m.id) }} kcal</span>
+        </div>
+        <div v-for="ex in getMemberExercises(m.id)" :key="ex.id">
+          <div class="ex-item" v-if="exerciseSheet.editingId !== ex.id">
+            <div class="txt">{{ ex.content }}</div>
+            <div class="kcal">-{{ ex.calories_burned }}</div>
+            <span class="rm" @click="startEditExercise(ex)">改</span>
+            <span class="rm" @click="confirmDeleteExercise(ex.id)">✕</span>
+          </div>
+          <div class="ex-item edit" v-else>
+            <input class="txt" v-model="exerciseSheet.editContent" placeholder="内容">
+            <input class="kcal" type="number" v-model.number="exerciseSheet.editBurned" placeholder="消耗">
+            <button @click="saveEditExercise(ex)">✓</button>
+            <button @click="exerciseSheet.editingId = null">✕</button>
+          </div>
+        </div>
+      </div>
+    </template>
+    <div class="fm-empty" v-if="!todayExerciseCount">今天还没有运动记录～</div>
+
+    <button class="add-ex-btn" @click="openExerciseSheet">＋ 记录运动</button>
+    <div style="height:4px"></div>
   </div>
 
-  <div class="toolbar glass">
-    <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input class="glass-input" v-model="keyword" placeholder="搜索饮食记录..." @keyup.enter="searchRecords">
+  <!-- ==================== 家人 ==================== -->
+  <div class="screen" v-show="tab === 'family'">
+    <div class="date-row">
+      <div>
+        <div class="date-title">家人</div>
+        <div class="date-sub">{{ dateParts.month }}月{{ dateParts.day }}日 · 今日摄入</div>
+      </div>
     </div>
-    <button class="glass-btn primary" @click="searchRecords">搜索</button>
-    <button class="glass-btn" @click="resetSearch">重置</button>
-    <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
-      <button class="glass-btn" @click="prevWeek">◀</button>
-      <span style="font-size:13px;color:var(--text-secondary);white-space:nowrap">
-        {{ weekLabel }}
-      </span>
-      <button class="glass-btn" @click="nextWeek">▶</button>
-      <button class="glass-btn primary" @click="goToday">今天</button>
+
+    <div class="fm-card" v-for="(item, idx) in familyToday" :key="item.member_id" @click="openMemberDay(item)">
+      <div class="fm-avatar" :style="{background: memberAvatarBg(item)}">{{ memberAvatarChar(item) }}</div>
+      <div class="fm-info">
+        <b>{{ item.member_name }} <span style="font-size:12px">{{ ['🥇','🥈','🥉'][idx] || '' }}</span></b>
+        <span v-if="item.burned > 0">运动 {{ item.burned }} kcal · 净 {{ item.net }} kcal</span>
+        <span v-else>尚未运动</span>
+      </div>
+      <div class="fm-nums">
+        <div class="fm-num"><b class="o">{{ item.calories }}</b><span>摄入</span></div>
+        <div class="fm-num"><b class="y">{{ item.burned }}</b><span>消耗</span></div>
+      </div>
+    </div>
+    <div class="fm-empty" v-if="!members.length">还没有家庭成员，去「我的」添加吧～</div>
+
+    <div class="lb">
+      <div class="section-head" style="margin-bottom:6px">
+        <div class="section-title">本周家庭排行</div>
+        <div class="section-more">总摄入</div>
+      </div>
+      <template v-if="weekRank.length">
+        <div class="lb-row" v-for="(item, idx) in weekRank" :key="item.member_id">
+          <div class="lb-rank" :class="{first: idx === 0}">{{ ['🥇','🥈','🥉'][idx] || (idx+1) }}</div>
+          <div class="lb-name">{{ item.member_name }}</div>
+          <div class="lb-track"><div class="lb-fill" :style="{width: (item.total_calories / weekRankMax * 100) + '%', background: getMemberColor(item.member_id).dot}"></div></div>
+          <div class="lb-num">{{ fmtK(item.total_calories) }}</div>
+        </div>
+      </template>
+      <div class="fm-empty" v-else style="padding:14px 0;font-size:12px">本周还没有记录～</div>
     </div>
   </div>
 
-  <div class="table-wrapper glass">
-    <table>
-      <thead>
-        <tr>
-          <th style="min-width:90px">日期</th>
-          <th style="min-width:70px">餐次</th>
-          <th v-for="m in members" :key="m.id" style="min-width:140px">{{ m.name }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <template v-for="(day, di) in weekDays" :key="day.date">
-          <tr v-for="(mealKey, mki) in getMealRowsForDate(day.date)" :key="day.date + '-' + mealKey">
-            <td v-if="mki === 0" :rowspan="getMealRowsForDate(day.date).length + 1" class="date-cell">
-              {{ day.label }}
-              <div class="weekday">{{ day.weekday }}</div>
-            </td>
-            <td class="meal-cell">
-              <span :class="{'custom-meal-name': !isDefaultMeal(mealKey)}">{{ mealKey }}</span>
-              <span v-if="!isDefaultMeal(mealKey)" class="remove-meal" @click="removeCustomMeal(day.date, mealKey)" title="删除此加餐">✕</span>
-            </td>
-            <td v-for="m in members" :key="m.id" class="record-cell"
-                @click="openEditor(day.date, mealKey, m.id)">
-              <template v-if="getRecord(day.date, mealKey, m.id)">
-                <div class="record-content">{{ getRecord(day.date, mealKey, m.id).content }}</div>
-                <div class="record-images" v-if="getRecord(day.date, mealKey, m.id).images.length">
-                  <img v-for="img in getRecord(day.date, mealKey, m.id).images" :key="img.id"
-                       :src="'/uploads/' + img.filename"
-                       @click.stop="previewImage('/uploads/' + img.filename)">
-                </div>
-              </template>
-              <div v-else class="empty-cell">+</div>
-            </td>
-          </tr>
-          <tr class="add-meal-row">
-            <td class="add-meal-btn" @click="promptCustomMeal(day.date)">+ 加餐</td>
-            <td v-for="m in members" :key="m.id"></td>
-          </tr>
+  <!-- ==================== 统计 ==================== -->
+  <div class="screen" v-show="tab === 'stats'">
+    <div class="date-row">
+      <div>
+        <div class="date-title">统计</div>
+        <div class="date-sub">{{ statsRangeLabel }}</div>
+      </div>
+    </div>
+
+    <div class="seg">
+      <div class="seg-item" :class="{on: statsMode === 'week'}" @click="statsMode='week'">周视图</div>
+      <div class="seg-item" :class="{on: statsMode === 'month'}" @click="statsMode='month'">月视图</div>
+      <div class="seg-item" :class="{on: statsMode === 'compare'}" @click="statsMode='compare'">成员对比</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">{{ statsMode === 'compare' ? '成员日均对比' : '每日摄入 vs 消耗' }}</div>
+      <div class="chart-sub">绿柱 = 摄入 kcal · 黄柱 = 运动消耗</div>
+      <div class="bars" :class="{month: statsMode === 'month'}">
+        <template v-if="statsMode === 'compare'">
+          <div class="bar-col" v-for="m in members" :key="m.id">
+            <div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px">
+              <div style="display:flex;gap:2px;align-items:flex-end;justify-content:center;">
+                <div class="bar in" :style="{height: (memberDailyIn(m) / statsMax * 100) + '%'}"></div>
+                <div class="bar out" :style="{height: (memberDailyOut(m) / statsMax * 100) + '%'}"></div>
+              </div>
+              <span class="bar-day">{{ m.name }}</span>
+            </div>
+          </div>
         </template>
-      </tbody>
-    </table>
+        <template v-else>
+          <div class="bar-col" v-for="d in statsDays" :key="d.date">
+            <div class="bar in" :style="{height: (dayIn(d.date) / statsMax * 100) + '%'}"></div>
+            <div class="bar out" :style="{height: (dayOut(d.date) / statsMax * 100) + '%'}"></div>
+            <span class="bar-day">{{ d.label }}</span>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="chip-row">
+      <div class="chip"><b class="g">{{ avgIn }}</b><span>日均摄入</span></div>
+      <div class="chip"><b class="o">{{ avgOut }}</b><span>日均消耗</span></div>
+      <div class="chip"><b class="y">{{ avgNet }}</b><span>日均净摄入</span></div>
+    </div>
+
+    <div class="lb">
+      <div class="section-head" style="margin-bottom:6px">
+        <div class="section-title">{{ statsMode === 'month' ? '本月家庭排行' : '本周家庭排行' }}</div>
+        <div class="section-more">总摄入</div>
+      </div>
+      <template v-if="curRank.length">
+        <div class="lb-row" v-for="(item, idx) in curRank" :key="item.member_id">
+          <div class="lb-rank" :class="{first: idx === 0}">{{ ['🥇','🥈','🥉'][idx] || (idx+1) }}</div>
+          <div class="lb-name">{{ item.member_name }}</div>
+          <div class="lb-track"><div class="lb-fill" :style="{width: (item.total_calories / curRankMax * 100) + '%', background: getMemberColor(item.member_id).dot}"></div></div>
+          <div class="lb-num">{{ fmtK(item.total_calories) }}</div>
+        </div>
+      </template>
+      <div class="fm-empty" v-else style="padding:14px 0;font-size:12px">暂无数据～</div>
+    </div>
   </div>
 
-  <div class="pagination glass-sm">
-    <button class="glass-btn" @click="prevWeek">◀ 上一周</button>
-    <span>{{ weekLabel }}</span>
-    <button class="glass-btn" @click="nextWeek">下一周 ▶</button>
+  <!-- ==================== 我的 ==================== -->
+  <div class="screen" v-show="tab === 'mine'">
+    <div class="date-row">
+      <div>
+        <div class="date-title">我的</div>
+        <div class="date-sub">{{ isAdmin ? '管理员模式' : '轻食光 · 家庭饮食记录' }}</div>
+      </div>
+    </div>
+
+    <div class="mine-card">
+      <h3>⚙️ 管理员</h3>
+      <template v-if="isAdmin">
+        <div class="mine-row">
+          <span class="lbl">{{ adminUser }} 已登录</span>
+          <button class="mine-btn warn" @click="adminLogout">退出登录</button>
+        </div>
+      </template>
+      <template v-else>
+        <div class="mine-row">
+          <span class="lbl">登录后可管理成员与数据</span>
+          <button class="mine-btn" @click="openAdminLogin">登录</button>
+        </div>
+        <div class="mine-row" style="border:none;padding-top:2px">
+          <span class="sub">首次使用？点击登录并注册管理员账号</span>
+        </div>
+      </template>
+    </div>
+
+    <div class="mine-card" v-if="isAdmin">
+      <h3>👤 成员管理</h3>
+      <div class="member-tag" v-for="m in members" :key="m.id">
+        <label class="color-picker-wrap" :style="{background: getMemberColor(m.id).dot}">
+          <input type="color" class="color-picker-input" :value="m.color || ''" @input="changeMemberColor(m.id, $event)">
+        </label>
+        <span class="tag-name" @click="openMemberEditModal(m)">{{ m.name }}</span>
+        <div class="tag-btns">
+          <span class="b" title="测试推送" @click="testNotifyMember(m)">🔔</span>
+          <span class="b rm" @click="removeMember(m.id)">✕</span>
+        </div>
+      </div>
+      <div class="fm-empty" v-if="!members.length" style="padding:10px 0;font-size:12px">暂无成员</div>
+      <div class="add-tag">
+        <input class="mine-input" v-model="newMemberName" placeholder="添加成员..." @keyup.enter="addMember">
+        <button class="mine-btn" @click="addMember">添加</button>
+      </div>
+      <div class="mine-row" style="border:none;margin-top:8px">
+        <span class="sub" style="flex:1">推送测试</span>
+        <button class="mine-btn" @click="testNotifyAll">测试群组推送</button>
+      </div>
+    </div>
+
+    <div class="mine-card" v-if="isAdmin">
+      <h3>💾 数据</h3>
+      <div class="mine-row">
+        <span class="lbl">导出全部数据</span>
+        <button class="mine-btn" @click="exportData">导出</button>
+      </div>
+      <div class="mine-row">
+        <span class="lbl">从备份文件导入</span>
+        <button class="mine-btn" @click="$refs.importFile.click()">导入</button>
+        <input ref="importFile" type="file" accept=".json" style="display:none" @change="importData">
+      </div>
+    </div>
+
+    <div class="mine-card" v-if="!isAdmin">
+      <h3>💡 提示</h3>
+      <p style="font-size:12px;line-height:1.8;color:#7a8771">点击任意餐次卡片即可开始记录；上传照片或输入文字后，可用 AI 自动识别卡路里与食物内容。支持多人分摊、加餐管理。</p>
+    </div>
+    <div style="height:8px"></div>
   </div>
 
-  <div class="modal-overlay" v-if="editor.show" @click.self="closeEditor">
-    <div class="modal glass">
-      <h3>{{ editor.dateLabel }} · {{ editor.mealName }} · {{ editor.memberName }}</h3>
-      <textarea class="glass-input" v-model="editor.content" rows="4"
-                placeholder="记录饮食内容..." style="resize:vertical"></textarea>
+  <!-- ==================== Tab Bar ==================== -->
+  <div class="tabbar">
+    <div class="tab" :class="{on: tab === 'today'}" @click="tab='today'"><span class="ti">🥗</span><span class="tt">今日</span></div>
+    <div class="tab" :class="{on: tab === 'exercise'}" @click="tab='exercise'"><span class="ti">🏃</span><span class="tt">运动</span></div>
+    <div class="tab" :class="{on: tab === 'family'}" @click="tab='family'"><span class="ti">👨‍👩‍👧</span><span class="tt">家人</span></div>
+    <div class="tab" :class="{on: tab === 'stats'}" @click="tab='stats'"><span class="ti">📊</span><span class="tt">统计</span></div>
+    <div class="tab" :class="{on: tab === 'mine'}" @click="tab='mine'"><span class="ti">⚙️</span><span class="tt">我的</span></div>
+  </div>
 
-      <div class="existing-images" v-if="editor.images.length">
-        <div class="img-item" v-for="img in editor.images" :key="img.id">
-          <img :src="'/uploads/' + img.filename" @click="previewImage('/uploads/' + img.filename)">
-          <button class="del-img" @click="deleteImage(img.id)">✕</button>
+  <!-- ==================== 记录弹层 ==================== -->
+  <div class="overlay" v-if="editor.show">
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-ico" :style="{background: mealMeta(editor.mealKey).bg}">{{ mealMeta(editor.mealKey).emoji }}</div>
+        <div class="sheet-title">
+          <b>记录{{ editor.mealKey }}</b>
+          <span>{{ editor.dateLabel }} · 请选择成员</span>
+        </div>
+        <div class="sheet-close" @click="closeEditor">✕</div>
+      </div>
+
+      <div class="mchips">
+        <div class="mchip" :class="{on: editor.memberId === m.id}" v-for="m in members" :key="m.id"
+             @click="switchEditorMember(m.id)">
+          <span class="dot" :style="{background: getMemberColor(m.id).dot}"></span>{{ m.name }}
         </div>
       </div>
 
-      <div class="upload-area" :class="{dragging: editor.dragging}"
-           @dragover.prevent="editor.dragging=true"
-           @dragleave="editor.dragging=false"
-           @drop.prevent="handleDrop"
-           @click="$refs.fileInput.click()">
-        📷 点击或拖拽上传图片
-      </div>
-      <input ref="fileInput" type="file" accept="image/*" multiple style="display:none" @change="handleFileSelect">
+      <textarea class="sheet-input" v-model="editor.content" placeholder="吃了什么？写下内容或描述…"></textarea>
 
-      <div class="modal-actions">
-        <button class="glass-btn" @click="closeEditor">取消</button>
-        <button class="glass-btn primary" @click="saveRecord">保存</button>
+      <div class="sheet-photos">
+        <div class="photo" v-for="img in editor.images" :key="img.id" @click="previewFile(img)">
+          <template v-if="img.emoji"><div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;background:transparent">{{ img.emoji }}</div></template>
+          <img v-else :src="'/uploads/' + img.filename">
+          <span class="photo-del" @click.stop="deleteImage(img.id)">✕</span>
+        </div>
+        <div class="photo photo-add" @click="$refs.fileInput.click()">＋</div>
+        <input ref="fileInput" type="file" accept="image/*" multiple style="display:none" @change="handleFileSelect">
+      </div>
+
+      <div class="ai-row">
+        <button class="ai-btn" :disabled="!editorRealImages.length || editor.recognizing" @click="recognizeCalories">
+          {{ editor.recognizing && recognizeType === 'image' ? '🤖 ' + countdown + 's' : '📷 图片识别' }}
+        </button>
+        <button class="ai-btn" :disabled="!editor.content.trim() || editor.recognizing" @click="recognizeCaloriesFromText">
+          {{ editor.recognizing && recognizeType === 'text' ? '🤖 ' + countdown + 's' : '📝 文字识别' }}
+        </button>
+        <button class="ai-btn" :disabled="!editorRealImages.length || editor.recognizing" @click="recognizeFoodContent">
+          {{ editor.recognizing && recognizeType === 'content' ? '🤖 ' + countdown + 's' : '🤖 识别内容' }}
+        </button>
+      </div>
+
+      <div class="kcal-row">
+        <label>🔥 卡路里</label>
+        <input class="kcal-input" type="number" v-model.number="editor.calories" min="0" placeholder="0">
+        <span class="unit">kcal</span>
+        <span class="split" v-if="editor.peopleCount > 1">{{ editor.peopleCount }} 人分摊 → {{ perPerson }} /人</span>
+      </div>
+
+      <div class="people-row">
+        <span class="lbl">👥 用餐人数（按人均保存）</span>
+        <div class="stepper">
+          <button @click="editor.peopleCount = Math.max(1, (editor.peopleCount || 1) - 1)">−</button>
+          <span class="num">{{ editor.peopleCount }}</span>
+          <button @click="editor.peopleCount = (editor.peopleCount || 1) + 1">＋</button>
+        </div>
+      </div>
+
+      <div class="save-btn" @click="saveRecord">保 存</div>
+      <button class="del-btn" v-if="editor.recordId" @click="confirmDeleteRecord">删除这条记录</button>
+    </div>
+  </div>
+
+  <!-- ==================== 运动弹层 ==================== -->
+  <div class="overlay" v-if="exerciseSheet.show">
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-ico" style="background:#fdf3de">🏃</div>
+        <div class="sheet-title">
+          <b>记录运动</b>
+          <span>{{ exerciseSheet.dateLabel }} · 请选择成员</span>
+        </div>
+        <div class="sheet-close" @click="exerciseSheet.show = false">✕</div>
+      </div>
+
+      <div class="mchips">
+        <div class="mchip" :class="{on: exerciseSheet.memberId === m.id}" v-for="m in members" :key="m.id"
+             @click="switchExerciseMember(m.id)">
+          <span class="dot" :style="{background: getMemberColor(m.id).dot}"></span>{{ m.name }}
+        </div>
+      </div>
+
+      <input class="sheet-input" style="min-height:44px" v-model="exerciseSheet.content" placeholder="运动内容，如：跑步30分钟、3组俯卧撑">
+
+      <div class="ai-row">
+        <div class="kcal-row" style="flex:1">
+          <label>🔥 消耗</label>
+          <input class="kcal-input" type="number" v-model.number="exerciseSheet.burned" min="0" placeholder="0">
+          <span class="unit">kcal</span>
+        </div>
+        <button class="ai-btn" style="width:96px;flex:none" :disabled="!exerciseSheet.content.trim() || exerciseSheet.recognizing" @click="recognizeExerciseCalories">
+          {{ exerciseSheet.recognizing ? '🤖 ' + countdown + 's' : '🤖 AI识别' }}
+        </button>
+      </div>
+
+      <div class="save-btn" @click="addExercise">保 存</div>
+    </div>
+  </div>
+
+  <!-- ==================== 成员当天餐次弹层 ==================== -->
+  <div class="overlay" v-if="memberDay.show">
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <div class="sheet-ico" :style="{background: memberDay.color}">{{ memberDay.char }}</div>
+        <div class="sheet-title">
+          <b>{{ memberDay.name }} · 今日餐次</b>
+          <span>{{ memberDay.intake }} kcal 摄入 · {{ memberDay.burned }} kcal 消耗</span>
+        </div>
+        <div class="sheet-close" @click="memberDay.show = false">✕</div>
+      </div>
+      <div v-for="mk in mealSlots" :key="mk" class="meal" @click="memberDaySheetOpenEditor(mk)">
+        <div class="meal-top">
+          <div class="meal-ico" :style="{background: mealMeta(mk).bg}">{{ mealMeta(mk).emoji }}</div>
+          <div class="meal-name">
+            <b>{{ mk }}</b>
+            <span>{{ memberDayRecord(mk) ? (memberDayRecord(mk).content || '有记录') : '待记录' }}</span>
+          </div>
+          <div class="meal-kcal">{{ memberDayRecord(mk) ? (memberDayRecord(mk).calories || 0) : 0 }} <small>kcal</small></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="image-preview-overlay" v-if="previewUrl" @click="previewUrl=''">
-    <img :src="previewUrl">
+  <!-- ==================== 成员编辑弹窗 ==================== -->
+  <div class="center-overlay" v-if="memberEditModal.show">
+    <div class="dialog">
+      <h3>👤 编辑成员</h3>
+      <div class="dlg-form">
+        <label>成员名称</label>
+        <input class="dlg-input" v-model="memberEditModal.name" placeholder="成员名称">
+      </div>
+      <div class="dlg-form">
+        <label>推送令牌（PushPlus 好友令牌）</label>
+        <input class="dlg-input" v-model="memberEditModal.token" placeholder="填写后可单独推送提醒">
+      </div>
+      <div class="dlg-actions">
+        <button class="dlg-btn plain" @click="closeMemberEditModal">取消</button>
+        <button class="dlg-btn" style="background:#eef3e4;color:#2e7d4f"
+                :disabled="!memberEditModal.token.trim()" @click="testNotifyMember({id: memberEditModal.id, name: memberEditModal.name, notify_token: memberEditModal.token})">🔔 测试</button>
+        <button class="dlg-btn primary" @click="saveMemberEditModal">保存</button>
+      </div>
+    </div>
   </div>
-</div>
 
+  <!-- ==================== 管理员登录 ==================== -->
+  <div class="center-overlay" v-if="adminLoginShow">
+    <div class="dialog">
+      <h3>🔐 管理员登录</h3>
+      <input class="dlg-input" type="text" v-model="adminLoginForm.username" placeholder="用户名" @keyup.enter="adminLoginSubmit">
+      <input class="dlg-input" type="password" v-model="adminLoginForm.password" placeholder="密码" @keyup.enter="adminLoginSubmit">
+      <template v-if="adminLoginIsRegister">
+        <select class="dlg-question" v-model="adminLoginForm.security_question">
+          <option value="" disabled>选择安全问题</option>
+          <option>你的出生城市是？</option>
+          <option>你的小学名称是？</option>
+          <option>你母亲的姓名是？</option>
+          <option>你最喜欢的食物是？</option>
+          <option>你宠物的名字是？</option>
+        </select>
+        <input class="dlg-input" type="text" v-model="adminLoginForm.security_answer" placeholder="安全问题答案" @keyup.enter="adminLoginSubmit">
+      </template>
+      <p v-if="adminLoginError" style="color:#d9573b;font-size:12px;text-align:center">{{ adminLoginError }}</p>
+      <p v-else-if="adminLoginIsRegister" style="font-size:11px;color:#7a8771;text-align:center">首次使用，请设置管理员账号</p>
+      <div class="dlg-actions">
+        <button class="dlg-btn plain" @click="adminLoginShow=false">取消</button>
+        <button class="dlg-btn primary" @click="adminLoginSubmit">{{ adminLoginIsRegister ? '注册并登录' : '登录' }}</button>
+      </div>
+      <p v-if="!adminLoginIsRegister" style="text-align:center">
+        <a href="#" style="color:#7a8771;font-size:11px;text-decoration:none" @click.prevent="openResetPwd">忘记密码?</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== 重置密码 ==================== -->
+  <div class="center-overlay" v-if="resetPwdShow">
+    <div class="dialog">
+      <h3>🔑 重置密码</h3>
+      <template v-if="!resetPwdStep2">
+        <p>请输入用户名，验证身份后重置密码</p>
+        <input class="dlg-input" type="text" v-model="resetPwdForm.username" placeholder="用户名" @keyup.enter="fetchSecurityQuestion">
+        <p v-if="resetPwdError" style="color:#d9573b;font-size:12px;text-align:center">{{ resetPwdError }}</p>
+        <div class="dlg-actions">
+          <button class="dlg-btn plain" @click="resetPwdShow=false;adminLoginShow=true">返回登录</button>
+          <button class="dlg-btn primary" @click="fetchSecurityQuestion">下一步</button>
+        </div>
+      </template>
+      <template v-else>
+        <p style="text-align:center;font-weight:700">{{ resetPwdForm.security_question }}</p>
+        <input class="dlg-input" type="text" v-model="resetPwdForm.security_answer" placeholder="安全问题答案">
+        <input class="dlg-input" type="password" v-model="resetPwdForm.new_password" placeholder="新密码（至少4位）" @keyup.enter="resetPwdSubmit">
+        <input class="dlg-input" type="password" v-model="resetPwdForm.confirm_password" placeholder="再次输入新密码" @keyup.enter="resetPwdSubmit">
+        <p v-if="resetPwdError" style="color:#d9573b;font-size:12px;text-align:center">{{ resetPwdError }}</p>
+        <div class="dlg-actions">
+          <button class="dlg-btn plain" @click="resetPwdStep2=false;resetPwdError=''">上一步</button>
+          <button class="dlg-btn primary" @click="resetPwdSubmit">确认重置</button>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- ==================== 通用确认 ==================== -->
+  <div class="center-overlay" v-if="confirmDlg.visible">
+    <div class="dialog">
+      <p style="text-align:center">{{ confirmDlg.message }}</p>
+      <input v-if="confirmDlg.type === 'prompt'" class="dlg-input" type="text" v-model="confirmDlg.inputValue"
+             :placeholder="confirmDlg.placeholder || ''" @keyup.enter="confirmDlg.onConfirm">
+      <div class="dlg-actions">
+        <button v-if="confirmDlg.type !== 'alert'" class="dlg-btn plain" @click="confirmDlg.onCancel">取消</button>
+        <button class="dlg-btn primary" @click="confirmDlg.onConfirm">{{ confirmDlg.type === 'alert' ? '好的' : '确认' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" :class="{show: toast.visible}">{{ toast.message }}</div>
+  <div class="img-viewer" v-if="previewUrl" @click="previewUrl = ''"><img :src="previewUrl"></div>
+</div>
 <script>
 const DEFAULT_MEALS = ['早餐', '午餐', '晚餐'];
-const WEEKDAYS = ['周日','周一','周二','周三','周四','周五','周六'];
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const MEAL_META = {
+    '早餐': {emoji: '🌅', bg: '#eef3e4'},
+    '午餐': {emoji: '🍱', bg: '#fbe8d4'},
+    '晚餐': {emoji: '🌙', bg: '#e6e9fb'}
+};
+const CUSTOM_BG = '#fdf1e3';
+const MEAL_EMOJIS = ['🍎', '🍚', '🥗', '🍜', '🍰', '🥟', '🍕', '🍲', '🥪'];
+const AVATAR_CHARS = ['👨', '👩', '👧', '👦', '👴', '👵', '🧒', '🧑'];
+const GOAL = 2000;
+const MEMBER_COLORS = ['#2e7d4f', '#e8833a', '#e8b23a', '#5ac8fa', '#af52de', '#d9573b', '#30b0c7', '#8a94a6'];
 
-const { createApp, ref, computed, onMounted, watch } = Vue;
+const {createApp, ref, computed, watch, onMounted} = Vue;
 
 createApp({
-  setup() {
-    const members = ref([]);
-    const customMeals = ref([]);
-    const records = ref([]);
-    const keyword = ref('');
-    const showManage = ref(false);
-    const newMemberName = ref('');
-    const weekOffset = ref(0);
-    const previewUrl = ref('');
+    setup() {
+        const members = ref([]);
+        const records = ref([]);
+        const exercises = ref([]);
+        const customMeals = ref([]);
+        const selectedDate = ref('');
+        const todayStr = ref('');
+        const tab = ref('today');
+        const statsMode = ref('week');
+        const statsData = ref([]);
+        const isAdmin = ref(false);
+        const adminUser = ref('');
+        const newMemberName = ref('');
+        const toast = ref({visible: false, message: ''});
+        const previewUrl = ref('');
+        const goal = ref(GOAL);
 
-    const editor = ref({
-      show: false,
-      date: '',
-      mealKey: '',
-      memberId: null,
-      content: '',
-      images: [],
-      recordId: null,
-      dragging: false,
-      dateLabel: '',
-      mealName: '',
-      memberName: ''
-    });
-
-    const today = new Date();
-    const todayStr = fmtDate(today);
-
-    function fmtDate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return y + '-' + m + '-' + dd;
-    }
-
-    const weekDays = computed(() => {
-      const now = new Date();
-      const dayOfWeek = now.getDay();
-      const monday = new Date(now);
-      monday.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1) + weekOffset.value * 7);
-      const days = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + i);
-        days.push({
-          date: fmtDate(d),
-          label: (d.getMonth() + 1) + '/' + d.getDate(),
-          weekday: WEEKDAYS[d.getDay()],
-          isToday: fmtDate(d) === todayStr
+        const editor = ref({
+            show: false, date: '', mealKey: '', memberId: null, content: '', calories: 0,
+            images: [], recordId: null, peopleCount: 1, recognizing: false, dateLabel: ''
         });
-      }
-      return days;
-    });
-
-    const weekLabel = computed(() => {
-      const days = weekDays.value;
-      return days[0].date + ' ~ ' + days[6].date;
-    });
-
-    function isDefaultMeal(key) {
-      return DEFAULT_MEALS.includes(key);
-    }
-
-    function getMealRowsForDate(date) {
-      const customs = customMeals.value
-        .filter(cm => cm.date === date)
-        .map(cm => cm.meal_key);
-      return [...DEFAULT_MEALS, ...customs];
-    }
-
-    async function api(url, opts = {}) {
-      const res = await fetch(url, {
-        headers: { 'Content-Type': 'application/json' },
-        ...opts
-      });
-      return res.json();
-    }
-
-    async function loadMembers() {
-      members.value = await api('/api/members');
-    }
-
-    async function loadCustomMeals() {
-      const days = weekDays.value;
-      const params = new URLSearchParams({
-        start: days[0].date,
-        end: days[6].date
-      });
-      customMeals.value = await api('/api/custom_meals?' + params);
-    }
-
-    async function loadRecords() {
-      const days = weekDays.value;
-      const params = new URLSearchParams({
-        start: days[0].date,
-        end: days[6].date
-      });
-      if (keyword.value) params.set('keyword', keyword.value);
-      records.value = await api('/api/records?' + params);
-    }
-
-    function getRecord(date, mealKey, memberId) {
-      return records.value.find(
-        r => r.date === date && r.meal_key === mealKey && r.member_id === memberId
-      );
-    }
-
-    function prevWeek() { weekOffset.value--; }
-    function nextWeek() { weekOffset.value++; }
-    function goToday() { weekOffset.value = 0; }
-
-    async function addMember() {
-      const name = newMemberName.value.trim();
-      if (!name) return;
-      await api('/api/members', { method: 'POST', body: JSON.stringify({ name }) });
-      newMemberName.value = '';
-      await loadMembers();
-    }
-
-    async function removeMember(id) {
-      if (!confirm('确定删除该成员？相关记录也会删除。')) return;
-      await api('/api/members/' + id, { method: 'DELETE' });
-      await loadMembers();
-      await loadRecords();
-    }
-
-    async function promptCustomMeal(date) {
-      const name = prompt('请输入餐次名称（如：加餐1、宵夜）');
-      if (!name || !name.trim()) return;
-      const trimmed = name.trim();
-      if (DEFAULT_MEALS.includes(trimmed)) {
-        alert('不能与默认餐次（早餐/午餐/晚餐）同名');
-        return;
-      }
-      await api('/api/custom_meals', {
-        method: 'POST',
-        body: JSON.stringify({ date, meal_key: trimmed })
-      });
-      await loadCustomMeals();
-    }
-
-    async function removeCustomMeal(date, mealKey) {
-      if (!confirm('确定删除"' + mealKey + '"？该天此餐次的所有记录都会删除。')) return;
-      const cm = customMeals.value.find(c => c.date === date && c.meal_key === mealKey);
-      if (cm) {
-        await api('/api/custom_meals/' + cm.id, { method: 'DELETE' });
-        await loadCustomMeals();
-        await loadRecords();
-      }
-    }
-
-    function openEditor(date, mealKey, memberId) {
-      const rec = getRecord(date, mealKey, memberId);
-      const day = weekDays.value.find(d => d.date === date);
-      const m = members.value.find(mb => mb.id === memberId);
-      editor.value = {
-        show: true,
-        date,
-        mealKey,
-        memberId,
-        content: rec ? rec.content : '',
-        images: rec ? [...rec.images] : [],
-        recordId: rec ? rec.id : null,
-        dragging: false,
-        dateLabel: day ? day.label + ' ' + day.weekday : date,
-        mealName: mealKey,
-        memberName: m ? m.name : ''
-      };
-    }
-
-    function closeEditor() {
-      editor.value.show = false;
-    }
-
-    async function saveRecord() {
-      const e = editor.value;
-      const res = await api('/api/records', {
-        method: 'POST',
-        body: JSON.stringify({
-          date: e.date,
-          meal_key: e.mealKey,
-          member_id: e.memberId,
-          content: e.content
-        })
-      });
-      e.recordId = res.id;
-      await loadRecords();
-      closeEditor();
-    }
-
-    async function uploadFiles(recordId, files) {
-      for (const file of files) {
-        const fd = new FormData();
-        fd.append('file', file);
-        await fetch('/api/records/' + recordId + '/images', {
-          method: 'POST',
-          body: fd
+        const exerciseSheet = ref({
+            show: false, date: '', memberId: null, content: '', burned: 0,
+            recognizing: false, editingId: null, editContent: '', editBurned: 0, dateLabel: ''
         });
-      }
-      await loadRecords();
-      const rec = getRecord(editor.value.date, editor.value.mealKey, editor.value.memberId);
-      if (rec) editor.value.images = [...rec.images];
-    }
-
-    async function handleFileSelect(e) {
-      const files = e.target.files;
-      if (!files.length) return;
-      let rid = editor.value.recordId;
-      if (!rid) {
-        const res = await api('/api/records', {
-          method: 'POST',
-          body: JSON.stringify({
-            date: editor.value.date,
-            meal_key: editor.value.mealKey,
-            member_id: editor.value.memberId,
-            content: editor.value.content
-          })
+        const memberDay = ref({show: false, memberId: null, name: '', char: '', color: '', intake: 0, burned: 0});
+        const memberEditModal = ref({show: false, id: null, name: '', token: ''});
+        const adminLoginShow = ref(false);
+        const adminLoginError = ref('');
+        const adminLoginIsRegister = ref(false);
+        const adminLoginForm = ref({username: '', password: '', security_question: '', security_answer: ''});
+        const resetPwdShow = ref(false);
+        const resetPwdStep2 = ref(false);
+        const resetPwdForm = ref({username: '', security_question: '', security_answer: '', new_password: '', confirm_password: ''});
+        const resetPwdError = ref('');
+        const confirmDlg = ref({
+            visible: false, type: 'confirm', message: '', inputValue: '', placeholder: '',
+            onConfirm: function () {
+            }, onCancel: function () {
+            }
         });
-        rid = res.id;
-        editor.value.recordId = rid;
-      }
-      await uploadFiles(rid, files);
-      e.target.value = '';
-    }
+        const countdown = ref(0);
+        const recognizeType = ref('');
+        let toastTimer = null;
+        let countdownTimer = null;
 
-    async function handleDrop(e) {
-      editor.value.dragging = false;
-      const files = e.dataTransfer.files;
-      if (!files.length) return;
-      let rid = editor.value.recordId;
-      if (!rid) {
-        const res = await api('/api/records', {
-          method: 'POST',
-          body: JSON.stringify({
-            date: editor.value.date,
-            meal_key: editor.value.mealKey,
-            member_id: editor.value.memberId,
-            content: editor.value.content
-          })
+        function fmtDate(d) {
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+        function isoTechWeek(d) {
+            const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            const dayNum = (t.getUTCDay() + 6) % 7;
+            t.setUTCDate(t.getUTCDate() - dayNum + 3);
+            const firstThursday = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+            const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+            firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+            return 1 + Math.round((t - firstThursday) / (7 * 24 * 3600 * 1000));
+        }
+        function addDays(dateStr, n) {
+            const d = new Date(dateStr + 'T00:00:00');
+            d.setDate(d.getDate() + n);
+            return fmtDate(d);
+        }
+        function fmtK(n) {
+            n = n || 0;
+            return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+        }
+
+        const now = new Date();
+        todayStr.value = fmtDate(now);
+        selectedDate.value = todayStr.value;
+
+        watch(selectedDate, function () {
+            loadToday();
         });
-        rid = res.id;
-        editor.value.recordId = rid;
-      }
-      await uploadFiles(rid, files);
+
+        const dateParts = computed(function () {
+            const d = new Date(selectedDate.value + 'T00:00:00');
+            return {
+                month: d.getMonth() + 1,
+                day: d.getDate(),
+                weekday: WEEKDAYS[d.getDay()],
+                isToday: selectedDate.value === todayStr.value,
+                week: isoTechWeek(d)
+            };
+        });
+
+        const todayIntake = computed(function () {
+            return records.value.reduce(function (s, r) { return s + (r.calories || 0); }, 0);
+        });
+        const todayBurned = computed(function () {
+            return exercises.value.reduce(function (s, e) { return s + (e.calories_burned || 0); }, 0);
+        });
+        const netIntake = computed(function () {
+            return Math.max(0, todayIntake.value - todayBurned.value);
+        });
+        const usedPercent = computed(function () {
+            return Math.min(100, Math.round(netIntake.value / goal.value * 100));
+        });
+        const ringOffset = computed(function () {
+            const p = Math.min(1, netIntake.value / goal.value);
+            return 295.3 * (1 - p);
+        });
+
+        const mealSlots = computed(function () {
+            const customs = customMeals.value
+                .filter(function (c) { return c.date === selectedDate.value; })
+                .map(function (c) { return c.meal_key; });
+            return DEFAULT_MEALS.concat(customs);
+        });
+
+        function mealMeta(mk) {
+            if (MEAL_META[mk]) return MEAL_META[mk];
+            const idx = mealSlots.value.indexOf(mk);
+            if (idx < 0) return {emoji: '🍽️', bg: CUSTOM_BG};
+            return {emoji: MEAL_EMOJIS[Math.max(0, idx - 3) % MEAL_EMOJIS.length], bg: CUSTOM_BG};
+        }
+        function mealRecords(mk) {
+            return records.value.filter(function (r) {
+                return r.date === selectedDate.value && r.meal_key === mk;
+            });
+        }
+        function mealHasRecords(mk) {
+            return mealRecords(mk).some(function (r) {
+                return (r.content && r.content.trim()) || (r.images && r.images.length) || (r.calories || 0) > 0;
+            });
+        }
+        function mealKcal(mk) {
+            return mealRecords(mk).reduce(function (s, r) { return s + (r.calories || 0); }, 0);
+        }
+        function mealMembers(mk) {
+            const names = mealRecords(mk).map(function (r) {
+                const m = members.value.find(function (x) { return x.id === r.member_id; });
+                return m ? m.name : '';
+            }).filter(Boolean);
+            const parts = [];
+            if (names.length) parts.push(names.join('、'));
+            parts.push('已记录');
+            return parts.join(' · ');
+        }
+        function mealText(mk) {
+            const r = mealRecords(mk).find(function (x) { return x.content && x.content.trim(); });
+            return r ? r.content : '已记录，点开详情补一笔';
+        }
+        function mealImages(mk) {
+            const imgs = [];
+            for (const r of mealRecords(mk)) {
+                for (const img of (r.images || [])) {
+                    imgs.push(img);
+                }
+                if (imgs.length >= 2) break;
+            }
+            if (!imgs.length) {
+                const r0 = mealRecords(mk)[0];
+                imgs.push({id: 'emoji-' + selectedDate.value + '-' + mk, emoji: mealEmojiFor(r0), bg: mealMeta(mk).bg});
+            }
+            return imgs;
+        }
+        function mealEmojiFor(r) {
+            const names = String((r && r.content) || '').trim();
+            if (!names) return '🍽️';
+            if (/肉|鸡|鸭|鱼|牛/.test(names)) return '🍗';
+            if (/菜|沙拉|蔬|青菜/.test(names)) return '🥗';
+            if (/饭|米|面|粉|粥/.test(names)) return '🍚';
+            if (/蛋|豆浆|牛/.test(names)) return '🥚';
+            if (/水|汤|奶|咖/.test(names)) return '☕';
+            if (/果/.test(names)) return '🍎';
+            return '🍽️';
+        }
+
+        function getMemberColor(memberId) {
+            const m = members.value.find(function (x) { return x.id === memberId; });
+            if (m && m.color) return {dot: m.color};
+            const idx = members.value.findIndex(function (x) { return x.id === memberId; });
+            return {dot: MEMBER_COLORS[Math.max(0, idx) % MEMBER_COLORS.length]};
+        }
+        function memberName(id) {
+            const m = members.value.find(function (x) { return x.id === id; });
+            return m ? m.name : '成员' + id;
+        }
+        function memberAvatarChar(item) {
+            const idx = members.value.findIndex(function (x) { return x.id === item.member_id; });
+            return AVATAR_CHARS[Math.max(0, idx) % AVATAR_CHARS.length];
+        }
+        function memberAvatarBg(item) {
+            return getMemberColor(item.member_id).dot;
+        }
+
+        const todayRank = computed(function () {
+            const map = {};
+            for (const r of records.value) {
+                if (!map[r.member_id]) map[r.member_id] = {member_id: r.member_id, member_name: memberName(r.member_id), calories: 0};
+                map[r.member_id].calories += r.calories || 0;
+            }
+            return Object.values(map).filter(function (x) { return x.calories > 0; })
+                .sort(function (a, b) { return b.calories - a.calories; }).slice(0, 3);
+        });
+
+        const familyToday = computed(function () {
+            const map = {};
+            for (const m of members.value) {
+                map[m.id] = {member_id: m.id, member_name: m.name, calories: 0, burned: 0, net: 0};
+            }
+            for (const r of records.value) {
+                if (!map[r.member_id]) map[r.member_id] = {member_id: r.member_id, member_name: memberName(r.member_id), calories: 0, burned: 0, net: 0};
+                map[r.member_id].calories += r.calories || 0;
+            }
+            for (const e of exercises.value) {
+                if (!map[e.member_id]) map[e.member_id] = {member_id: e.member_id, member_name: memberName(e.member_id), calories: 0, burned: 0, net: 0};
+                map[e.member_id].burned += e.calories_burned || 0;
+            }
+            Object.values(map).forEach(function (x) { x.net = x.calories - x.burned; });
+            return Object.values(map).sort(function (a, b) { return b.calories - a.calories; });
+        });
+
+        function shiftDate(delta) {
+            selectedDate.value = addDays(selectedDate.value, delta);
+        }
+
+        async function api(url, opts) {
+            opts = opts || {};
+            const res = await fetch(url, Object.assign({headers: {'Content-Type': 'application/json'}}, opts));
+            return res.json();
+        }
+
+        async function loadMembers() {
+            members.value = await api('/api/members');
+        }
+        async function loadToday() {
+            const d = selectedDate.value;
+            const rs = await api('/api/records?date=' + d);
+            const es = await api('/api/exercises?date=' + d);
+            const cms = await api('/api/custom-meals?date=' + d);
+            records.value = rs.map(function (r) { return Object.assign({}, r, {images: r.images || []}); });
+            exercises.value = es;
+            customMeals.value = cms.filter(function (c) { return c.date === selectedDate.value; });
+        }
+        async function loadStats() {
+            const start = addDays(todayStr.value, -29);
+            statsData.value = await api('/api/calories-daily?start=' + start + '&end=' + todayStr.value);
+        }
+        function loadAll() {
+            return Promise.all([loadMembers(), loadToday(), loadStats()]);
+        }
+
+        function makeStatsDays(n) {
+            const days = [];
+            for (let i = n - 1; i >= 0; i--) {
+                const d = addDays(todayStr.value, -i);
+                const dd = new Date(d + 'T00:00:00');
+                let label;
+                if (n === 7) label = WEEKDAYS[dd.getDay()];
+                else label = (i % 5 === 0) ? String(dd.getDate()) : '';
+                days.push({date: d, label: label});
+            }
+            return days;
+        }
+        const statsDays = computed(function () {
+            return makeStatsDays(statsMode.value === 'month' ? 30 : 7);
+        });
+        function windowDates() {
+            return statsDays.value.map(function (d) { return d.date; });
+        }
+        const statsMax = computed(function () {
+            let max = 1;
+            for (const d of statsDays.value) {
+                max = Math.max(max, dayIn(d.date), dayOut(d.date));
+            }
+            return max;
+        });
+        function dayIn(date) {
+            return statsData.value.filter(function (r) { return r.date === date; })
+                .reduce(function (s, r) { return s + (r.total_calories || 0); }, 0);
+        }
+        function dayOut(date) {
+            return statsData.value.filter(function (r) { return r.date === date; })
+                .reduce(function (s, r) { return s + (r.total_burned || 0); }, 0);
+        }
+        function memberDailyIn(m) {
+            const days = statsDays.value.length;
+            const total = statsData.value.filter(function (r) {
+                return r.member_id === m.id && windowDates().indexOf(r.date) >= 0;
+            }).reduce(function (s, r) { return s + (r.total_calories || 0); }, 0);
+            return total / days;
+        }
+        function memberDailyOut(m) {
+            const days = statsDays.value.length;
+            const total = statsData.value.filter(function (r) {
+                return r.member_id === m.id && windowDates().indexOf(r.date) >= 0;
+            }).reduce(function (s, r) { return s + (r.total_burned || 0); }, 0);
+            return total / days;
+        }
+        function windowTotal(key) {
+            const dates = windowDates();
+            return statsData.value.filter(function (r) { return dates.indexOf(r.date) >= 0; })
+                .reduce(function (s, r) { return s + (r[key] || 0); }, 0);
+        }
+        const avgIn = computed(function () {
+            return Math.round(windowTotal('total_calories') / statsDays.value.length);
+        });
+        const avgOut = computed(function () {
+            return Math.round(windowTotal('total_burned') / statsDays.value.length);
+        });
+        const avgNet = computed(function () {
+            return Math.max(0, avgIn.value - avgOut.value);
+        });
+        const curRank = computed(function () {
+            const dates = windowDates();
+            const map = {};
+            for (const r of statsData.value) {
+                if (dates.indexOf(r.date) < 0) continue;
+                if (!map[r.member_id]) map[r.member_id] = {member_id: r.member_id, member_name: memberName(r.member_id), total_calories: 0};
+                map[r.member_id].total_calories += r.total_calories || 0;
+            }
+            return Object.values(map).sort(function (a, b) { return b.total_calories - a.total_calories; });
+        });
+        const curRankMax = computed(function () {
+            let max = 1;
+            curRank.value.forEach(function (x) { if (x.total_calories > max) max = x.total_calories; });
+            return max;
+        });
+        const weekRank = computed(function () {
+            const start = addDays(todayStr.value, -6);
+            const map = {};
+            for (const r of statsData.value) {
+                if (r.date < start) continue;
+                if (!map[r.member_id]) map[r.member_id] = {member_id: r.member_id, member_name: memberName(r.member_id), total_calories: 0};
+                map[r.member_id].total_calories += r.total_calories || 0;
+            }
+            return Object.values(map).sort(function (a, b) { return b.total_calories - a.total_calories; });
+        });
+        const weekRankMax = computed(function () {
+            let max = 1;
+            weekRank.value.forEach(function (x) { if (x.total_calories > max) max = x.total_calories; });
+            return max;
+        });
+        const statsRangeLabel = computed(function () {
+            const days = statsDays.value;
+            const start = days[0].date;
+            const end = days[days.length - 1].date;
+            return start + ' – ' + end + ' · ' + (statsMode.value === 'month' ? '近30天' : (statsMode.value === 'compare' ? '近7天' : '本周'));
+        });
+
+        const todayExerciseCount = computed(function () { return exercises.value.length; });
+        function getMemberExercises(memberId) {
+            return exercises.value.filter(function (e) { return e.member_id === memberId; });
+        }
+        function sumExercises(memberId) {
+            return getMemberExercises(memberId).reduce(function (s, e) { return s + (e.calories_burned || 0); }, 0);
+        }
+
+        // ---- 记录弹层 ----
+        function openEditor(mealKey) {
+            const first = members.value[0];
+            const memberId = first ? first.id : null;
+            const rec = records.value.find(function (r) {
+                return r.date === selectedDate.value && r.meal_key === mealKey && r.member_id === memberId;
+            });
+            const realImgs = (rec && rec.images) || [];
+            editor.value = {
+                show: true,
+                date: selectedDate.value,
+                mealKey: mealKey,
+                memberId: memberId,
+                content: rec ? rec.content : '',
+                calories: rec ? (rec.original_calories || rec.calories || 0) : 0,
+                images: realImgs.slice(),
+                recordId: rec ? rec.id : null,
+                peopleCount: rec ? (rec.people_count || 1) : 1,
+                recognizing: false,
+                dateLabel: dateParts.value.month + '月' + dateParts.value.day + '日'
+            };
+        }
+
+        function switchEditorMember(memberId) {
+            const rec = records.value.find(function (r) {
+                return r.date === editor.value.date && r.meal_key === editor.value.mealKey && r.member_id === memberId;
+            });
+            editor.value.memberId = memberId;
+            editor.value.content = rec ? rec.content : '';
+            editor.value.calories = rec ? (rec.original_calories || rec.calories || 0) : 0;
+            editor.value.images = ((rec && rec.images) || []).slice();
+            editor.value.recordId = rec ? rec.id : null;
+            editor.value.peopleCount = rec ? (rec.people_count || 1) : 1;
+        }
+
+        const editorRealImages = computed(function () {
+            return editor.value.images.filter(function (img) { return !img.emoji; });
+        });
+
+        const perPerson = computed(function () {
+            const c = editor.value.calories || 0;
+            const p = editor.value.peopleCount || 1;
+            return Math.max(0, Math.floor(c / p));
+        });
+
+        async function ensureRecordId() {
+            if (editor.value.recordId) return editor.value.recordId;
+            const res = await api('/api/records', {
+                method: 'POST',
+                body: JSON.stringify({
+                    date: editor.value.date,
+                    meal_key: editor.value.mealKey,
+                    member_id: editor.value.memberId,
+                    content: editor.value.content
+                })
+            });
+            editor.value.recordId = res.id;
+            return res.id;
+        }
+
+        async function saveRecord() {
+            const e = editor.value;
+            const total = e.calories || 0;
+            const people = e.peopleCount || 1;
+            const finalCalories = people > 1 ? Math.floor(total / people) : total;
+            const res = await api('/api/records', {
+                method: 'POST',
+                body: JSON.stringify({
+                    date: e.date,
+                    meal_key: e.mealKey,
+                    member_id: e.memberId,
+                    content: e.content,
+                    calories: finalCalories,
+                    original_calories: total,
+                    people_count: people
+                })
+            });
+            if (res.ok === false) {
+                showToast('⚠️ ' + (res.error || '保存失败'), 4000);
+                return;
+            }
+            closeEditor();
+            showToast('✅ 已保存', 2000);
+        }
+
+        function closeEditor() {
+            editor.value.show = false;
+            editor.value.recognizing = false;
+            stopCountdown();
+            loadToday();
+            loadStats();
+        }
+
+        function confirmDeleteRecord() {
+            showConfirm('确认删除这条记录？', async function () {
+                await api('/api/records/' + editor.value.recordId, {method: 'DELETE'});
+                closeEditor();
+                showToast('已删除', 2000);
+            });
+        }
+
+        function previewFile(img) {
+            if (!img || img.emoji) return;
+            previewUrl.value = '/uploads/' + img.filename;
+        }
+
+        function compressImage(file) {
+            return new Promise(function (resolve) {
+                const maxSize = 500 * 1024;
+                if (file.size <= maxSize) {
+                    resolve(file);
+                    return;
+                }
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = function () {
+                    URL.revokeObjectURL(url);
+                    const scale = Math.min(1, Math.sqrt(maxSize / file.size));
+                    const nw = Math.round(img.width * scale);
+                    const nh = Math.round(img.height * scale);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = nw;
+                    canvas.height = nh;
+                    canvas.getContext('2d').drawImage(img, 0, 0, nw, nh);
+                    canvas.toBlob(function (blob) {
+                        resolve(new File([blob], file.name, {type: 'image/jpeg'}));
+                    }, 'image/jpeg', 0.8);
+                };
+                img.onerror = function () {
+                    URL.revokeObjectURL(url);
+                    resolve(file);
+                };
+                img.src = url;
+            });
+        }
+
+        async function uploadFiles(recordId, files) {
+            for (const file of files) {
+                const compressed = await compressImage(file);
+                const fd = new FormData();
+                fd.append('file', compressed);
+                fd.append('record_id', recordId);
+                const res = await fetch('/api/images', {
+                    method: 'POST',
+                    body: fd,
+                    credentials: 'same-origin'
+                });
+                if (!res.ok) {
+                    const err = await res.json().catch(function () { return {}; });
+                    showToast(err.error || '上传失败', 4000);
+                    return;
+                }
+            }
+            await refreshEditorImages();
+        }
+
+        async function refreshEditorImages() {
+            const d = editor.value.date;
+            const rs = await api('/api/records?date=' + d);
+            records.value = rs.map(function (r) { return Object.assign({}, r, {images: r.images || []}); });
+            const rec = records.value.find(function (r) {
+                return r.date === editor.value.date && r.meal_key === editor.value.mealKey && r.member_id === editor.value.memberId;
+            });
+            editor.value.images = rec ? ((rec.images || []).slice()) : [];
+        }
+
+        async function handleFileSelect(e) {
+            const files = e.target.files;
+            if (!files.length) return;
+            const rid = await ensureRecordId();
+            await uploadFiles(rid, files);
+            e.target.value = '';
+        }
+
+        async function deleteImage(imgId) {
+            await api('/api/images/' + imgId, {method: 'DELETE'});
+            await refreshEditorImages();
+        }
+
+        // ---- AI 识别 ----
+        function startCountdown(seconds) {
+            countdown.value = seconds;
+            clearInterval(countdownTimer);
+            countdownTimer = setInterval(function () {
+                if (countdown.value > 0) {
+                    countdown.value--;
+                } else {
+                    clearInterval(countdownTimer);
+                    editor.value.recognizing = false;
+                    exerciseSheet.value.recognizing = false;
+                    recognizeType.value = '';
+                }
+            }, 1000);
+        }
+        function stopCountdown() {
+            countdown.value = 0;
+            clearInterval(countdownTimer);
+        }
+
+        async function recognizeCalories() {
+            const e = editor.value;
+            if (!editorRealImages.value.length) return;
+            e.recognizing = true;
+            recognizeType.value = 'image';
+            startCountdown(90);
+            showToast('🤖 AI 正在识别卡路里…', 3000);
+            try {
+                const rid = await ensureRecordId();
+                const resp = await fetch('/api/ai/recognize', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({record_id: rid})
+                });
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                while (true) {
+                    const result = await reader.read();
+                    if (result.done) break;
+                    buffer += decoder.decode(result.value, {stream: true});
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith('data: ')) continue;
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            if (data.type === 'done') {
+                                stopCountdown();
+                                e.recognizing = false;
+                                if (data.calories > 0) {
+                                    e.calories = data.calories;
+                                    showToast('🔥 图片识别完成：' + data.calories + ' kcal', 3000);
+                                } else {
+                                    showToast('⚠️ 未能识别，请手动输入', 3000);
+                                }
+                            } else if (data.type === 'error') {
+                                stopCountdown();
+                                e.recognizing = false;
+                                showToast('⚠️ ' + data.content, 4000);
+                            }
+                        } catch (ex) {
+                        }
+                    }
+                }
+            } catch (err) {
+                stopCountdown();
+                e.recognizing = false;
+            }
+        }
+
+        async function recognizeCaloriesFromText() {
+            const e = editor.value;
+            if (!e.content.trim()) return;
+            e.recognizing = true;
+            recognizeType.value = 'text';
+            startCountdown(90);
+            showToast('📝 AI 正在根据文字识别…', 3000);
+            try {
+                const rid = await ensureRecordId();
+                const resp = await fetch('/api/ai/recognize-text', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: e.content, record_id: rid})
+                });
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                while (true) {
+                    const result = await reader.read();
+                    if (result.done) break;
+                    buffer += decoder.decode(result.value, {stream: true});
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith('data: ')) continue;
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            if (data.type === 'done') {
+                                stopCountdown();
+                                e.recognizing = false;
+                                if (data.calories > 0) {
+                                    e.calories = data.calories;
+                                    showToast('🔥 文字识别完成：' + data.calories + ' kcal', 3000);
+                                } else {
+                                    showToast('⚠️ 未能识别，请尝试更详细的描述', 3000);
+                                }
+                            } else if (data.type === 'error') {
+                                stopCountdown();
+                                e.recognizing = false;
+                                showToast('⚠️ ' + data.content, 4000);
+                            }
+                        } catch (ex) {
+                        }
+                    }
+                }
+            } catch (err) {
+                stopCountdown();
+                e.recognizing = false;
+            }
+        }
+
+        async function recognizeFoodContent() {
+            const e = editor.value;
+            if (!editorRealImages.value.length) return;
+            e.recognizing = true;
+            recognizeType.value = 'content';
+            startCountdown(90);
+            showToast('🤖 AI 正在识别食物内容…', 3000);
+            try {
+                const rid = await ensureRecordId();
+                const resp = await fetch('/api/ai/recognize-content', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({record_id: rid})
+                });
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                let fullContent = '';
+                while (true) {
+                    const result = await reader.read();
+                    if (result.done) break;
+                    buffer += decoder.decode(result.value, {stream: true});
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith('data: ')) continue;
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            if (data.type === 'done') {
+                                stopCountdown();
+                                e.recognizing = false;
+                                const desc = data.content || fullContent;
+                                if (desc && desc !== '无法识别') {
+                                    showConfirm('🤖 AI识别结果："' + desc + '"\n\n是否使用此内容填充？', function () {
+                                        e.content = desc;
+                                        showToast('✅ 已填充识别内容', 2000);
+                                    });
+                                } else {
+                                    showToast('⚠️ 未能识别食物内容', 3000);
+                                }
+                            } else if (data.type === 'text') {
+                                fullContent += data.content;
+                            } else if (data.type === 'error') {
+                                stopCountdown();
+                                e.recognizing = false;
+                                showToast('⚠️ ' + data.content, 4000);
+                            }
+                        } catch (ex) {
+                        }
+                    }
+                }
+            } catch (err) {
+                stopCountdown();
+                e.recognizing = false;
+            }
+        }
+
+        // ---- 运动 ----
+        function openExerciseSheet() {
+            const first = members.value[0];
+            exerciseSheet.value = {
+                show: true,
+                date: selectedDate.value,
+                memberId: first ? first.id : null,
+                content: '',
+                burned: 0,
+                recognizing: false,
+                editingId: null,
+                editContent: '',
+                editBurned: 0,
+                dateLabel: dateParts.value.month + '月' + dateParts.value.day + '日'
+            };
+        }
+        function switchExerciseMember(memberId) {
+            exerciseSheet.value.memberId = memberId;
+        }
+        async function addExercise() {
+            const em = exerciseSheet.value;
+            if (!em.content.trim()) {
+                showToast('请输入运动内容', 2000);
+                return;
+            }
+            if (!em.memberId) {
+                showToast('请选择成员', 2000);
+                return;
+            }
+            const res = await api('/api/exercises', {
+                method: 'POST',
+                body: JSON.stringify({
+                    date: em.date,
+                    member_id: em.memberId,
+                    content: em.content.trim(),
+                    calories_burned: em.burned || 0
+                })
+            });
+            if (res.ok === false) {
+                showToast('⚠️ ' + (res.error || '添加失败'), 4000);
+                return;
+            }
+            em.show = false;
+            loadToday();
+            loadStats();
+            showToast('✅ 已记录运动', 2000);
+        }
+        async function recognizeExerciseCalories() {
+            const em = exerciseSheet.value;
+            if (!em.content.trim()) return;
+            em.recognizing = true;
+            startCountdown(90);
+            showToast('🤖 AI 正在识别运动消耗…', 3000);
+            try {
+                const resp = await fetch('/api/ai/recognize-exercise', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: em.content.trim()})
+                });
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                while (true) {
+                    const result = await reader.read();
+                    if (result.done) break;
+                    buffer += decoder.decode(result.value, {stream: true});
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith('data: ')) continue;
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            if (data.type === 'done') {
+                                stopCountdown();
+                                em.recognizing = false;
+                                if (data.calories_burned > 0) {
+                                    em.burned = data.calories_burned;
+                                    showToast('🏃 识别完成：消耗 ' + data.calories_burned + ' kcal', 3000);
+                                } else {
+                                    showToast('⚠️ 未能识别，请手动输入', 3000);
+                                }
+                            } else if (data.type === 'error') {
+                                stopCountdown();
+                                em.recognizing = false;
+                                showToast('⚠️ ' + data.content, 4000);
+                            }
+                        } catch (ex) {
+                        }
+                    }
+                }
+            } catch (err) {
+                stopCountdown();
+                em.recognizing = false;
+            }
+        }
+        function startEditExercise(ex) {
+            exerciseSheet.value.editingId = ex.id;
+            exerciseSheet.value.editContent = ex.content;
+            exerciseSheet.value.editBurned = ex.calories_burned;
+        }
+        async function saveEditExercise(ex) {
+            const em = exerciseSheet.value;
+            await api('/api/exercises/' + ex.id, {
+                method: 'POST',
+                body: JSON.stringify({content: em.editContent.trim(), calories_burned: em.editBurned || 0})
+            });
+            em.editingId = null;
+            loadToday();
+            loadStats();
+        }
+        function confirmDeleteExercise(exId) {
+            showConfirm('确认删除该运动记录？', async function () {
+                await api('/api/exercises/' + exId, {method: 'DELETE'});
+                loadToday();
+                loadStats();
+            });
+        }
+
+        // ---- 成员当天餐次 ----
+        function openMemberDay(item) {
+            const idx = members.value.findIndex(function (x) { return x.id === item.member_id; });
+            memberDay.value = {
+                show: true,
+                memberId: item.member_id,
+                name: item.member_name,
+                char: AVATAR_CHARS[Math.max(0, idx) % AVATAR_CHARS.length],
+                color: getMemberColor(item.member_id).dot,
+                intake: item.calories || 0,
+                burned: item.burned || 0
+            };
+        }
+        function memberDayRecord(mk) {
+            return records.value.find(function (r) {
+                return r.date === selectedDate.value && r.meal_key === mk && r.member_id === memberDay.value.memberId;
+            });
+        }
+        function memberDaySheetOpenEditor(mk) {
+            const memberId = memberDay.value.memberId;
+            memberDay.value.show = false;
+            const rec = records.value.find(function (r) {
+                return r.date === selectedDate.value && r.meal_key === mk && r.member_id === memberId;
+            });
+            editor.value = {
+                show: true,
+                date: selectedDate.value,
+                mealKey: mk,
+                memberId: memberId,
+                content: rec ? rec.content : '',
+                calories: rec ? (rec.original_calories || rec.calories || 0) : 0,
+                images: ((rec && rec.images) || []).slice(),
+                recordId: rec ? rec.id : null,
+                peopleCount: rec ? (rec.people_count || 1) : 1,
+                recognizing: false,
+                dateLabel: dateParts.value.month + '月' + dateParts.value.day + '日'
+            };
+        }
+
+        // ---- 成员管理 ----
+        function openMemberEditModal(m) {
+            memberEditModal.value = {show: true, id: m.id, name: m.name, token: m.notify_token || ''};
+        }
+        function closeMemberEditModal() {
+            memberEditModal.value = {show: false, id: null, name: '', token: ''};
+        }
+        async function saveMemberEditModal() {
+            const modal = memberEditModal.value;
+            if (!modal.name.trim()) {
+                showToast('名称不能为空', 2000);
+                return;
+            }
+            await api('/api/members/' + modal.id, {
+                method: 'POST',
+                body: JSON.stringify({name: modal.name.trim(), notify_token: modal.token.trim()})
+            });
+            closeMemberEditModal();
+            await loadMembers();
+            await loadToday();
+            showToast('✅ 已保存', 2000);
+        }
+        async function addMember() {
+            if (!newMemberName.value.trim()) return;
+            const res = await api('/api/members', {
+                method: 'POST',
+                body: JSON.stringify({name: newMemberName.value.trim()})
+            });
+            if (res.ok === false) {
+                showToast('⚠️ ' + (res.error || '添加失败'), 4000);
+                return;
+            }
+            newMemberName.value = '';
+            await loadAll();
+        }
+        function removeMember(id) {
+            showConfirm('确定删除该成员？相关记录也会删除。', async function () {
+                await api('/api/members/' + id, {method: 'DELETE'});
+                await loadAll();
+            });
+        }
+        async function changeMemberColor(id, e) {
+            const color = e.target.value;
+            const m = members.value.find(function (x) { return x.id === id; });
+            if (m) m.color = color;
+            await api('/api/members/' + id, {
+                method: 'POST',
+                body: JSON.stringify({color: color})
+            });
+        }
+        async function testNotifyMember(m) {
+            if (!(m.notify_token || '').trim()) {
+                showToast(m.name + ' 未填写推送令牌', 2500);
+                return;
+            }
+            const res = await api('/api/reminders/test', {
+                method: 'POST',
+                body: JSON.stringify({member_id: m.id})
+            });
+            showToast(res.msg || res.error || '发送成功', 3000);
+        }
+        async function testNotifyAll() {
+            const res = await api('/api/reminders/test', {
+                method: 'POST',
+                body: JSON.stringify({})
+            });
+            showToast(res.msg || res.error || '发送成功', 3000);
+        }
+
+        // ---- 加餐 ----
+        function promptCustomMeal() {
+            showPrompt('请输入餐次名称（如：加餐1、宵夜）', async function (name) {
+                if (!name || !name.trim()) return;
+                const trimmed = name.trim();
+                if (DEFAULT_MEALS.indexOf(trimmed) >= 0) {
+                    showAlert('不能与默认餐次（早餐/午餐/晚餐）同名');
+                    return;
+                }
+                await api('/api/custom-meals', {
+                    method: 'POST',
+                    body: JSON.stringify({date: selectedDate.value, meal_key: trimmed})
+                });
+                await loadToday();
+            }, '加餐1、宵夜...');
+        }
+
+        // ---- 管理员 ----
+        async function checkAdminStatus() {
+            try {
+                const resp = await fetch('/api/admin/status');
+                const data = await resp.json();
+                isAdmin.value = data.is_admin;
+                adminUser.value = data.username || '';
+            } catch (err) {
+                isAdmin.value = false;
+            }
+        }
+        async function openAdminLogin() {
+            adminLoginShow.value = true;
+            adminLoginError.value = '';
+            adminLoginForm.value = {username: '', password: '', security_question: '', security_answer: ''};
+            adminLoginIsRegister.value = false;
+            try {
+                const resp = await fetch('/api/admin/status');
+                const data = await resp.json();
+                if (!data.is_admin) {
+                    const checkResp = await fetch('/api/admin/check_exists');
+                    const checkData = await checkResp.json();
+                    adminLoginIsRegister.value = !checkData.exists;
+                }
+            } catch (err) {
+            }
+        }
+        async function adminLoginSubmit() {
+            const form = adminLoginForm.value;
+            if (!form.username.trim() || !form.password.trim()) {
+                adminLoginError.value = '请输入用户名和密码';
+                return;
+            }
+            if (adminLoginIsRegister.value && (!form.security_question || !form.security_answer.trim())) {
+                adminLoginError.value = '请选择安全问题并填写答案';
+                return;
+            }
+            adminLoginError.value = '';
+            try {
+                const route = adminLoginIsRegister.value ? '/api/admin/setup' : '/api/admin/login';
+                const body = {username: form.username.trim(), password: form.password.trim()};
+                if (adminLoginIsRegister.value) {
+                    body.security_question = form.security_question;
+                    body.security_answer = form.security_answer.trim();
+                }
+                const resp = await fetch(route, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(body)
+                });
+                const data = await resp.json();
+                if (data.error) {
+                    adminLoginError.value = data.error;
+                    return;
+                }
+                isAdmin.value = true;
+                adminUser.value = data.username;
+                adminLoginShow.value = false;
+                adminLoginForm.value = {username: '', password: '', security_question: '', security_answer: ''};
+                adminLoginError.value = '';
+                showToast('✅ 管理员登录成功', 3000);
+            } catch (err) {
+                adminLoginError.value = '登录失败';
+            }
+        }
+        function adminLogout() {
+            showConfirm('确认退出管理员？', async function () {
+                await fetch('/api/admin/logout', {method: 'POST'});
+                isAdmin.value = false;
+                adminUser.value = '';
+                showToast('已退出管理员', 2000);
+            });
+        }
+        function openResetPwd() {
+            adminLoginShow.value = false;
+            resetPwdForm.value = {
+                username: '',
+                security_question: '',
+                security_answer: '',
+                new_password: '',
+                confirm_password: ''
+            };
+            resetPwdStep2.value = false;
+            resetPwdError.value = '';
+            resetPwdShow.value = true;
+        }
+        async function fetchSecurityQuestion() {
+            const form = resetPwdForm.value;
+            if (!form.username.trim()) {
+                resetPwdError.value = '请输入用户名';
+                return;
+            }
+            resetPwdError.value = '';
+            try {
+                const resp = await fetch('/api/admin/get_security_question', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: form.username.trim()})
+                });
+                const data = await resp.json();
+                if (data.error) {
+                    resetPwdError.value = data.error;
+                    return;
+                }
+                resetPwdForm.value.security_question = data.security_question;
+                resetPwdStep2.value = true;
+            } catch (err) {
+                resetPwdError.value = '获取安全问题失败';
+            }
+        }
+        async function resetPwdSubmit() {
+            const form = resetPwdForm.value;
+            if (!form.security_answer.trim()) {
+                resetPwdError.value = '请输入安全问题答案';
+                return;
+            }
+            if (!form.new_password.trim() || !form.confirm_password.trim()) {
+                resetPwdError.value = '请设置新密码';
+                return;
+            }
+            if (form.new_password !== form.confirm_password) {
+                resetPwdError.value = '两次密码输入不一致';
+                return;
+            }
+            if (form.new_password.length < 4) {
+                resetPwdError.value = '密码至少4位';
+                return;
+            }
+            resetPwdError.value = '';
+            try {
+                const resp = await fetch('/api/admin/reset_password', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: form.username.trim(),
+                        security_answer: form.security_answer.trim(),
+                        new_password: form.new_password.trim()
+                    })
+                });
+                const data = await resp.json();
+                if (data.error) {
+                    resetPwdError.value = data.error;
+                    return;
+                }
+                resetPwdShow.value = false;
+                showToast('✅ 密码重置成功，请使用新密码登录', 3000);
+                adminLoginShow.value = true;
+                adminLoginForm.value = {username: form.username.trim(), password: '', security_question: '', security_answer: ''};
+                adminLoginError.value = '';
+            } catch (err) {
+                resetPwdError.value = '重置失败';
+            }
+        }
+
+        // ---- 导出导入 ----
+        async function exportData() {
+            try {
+                const resp = await fetch('/api/export');
+                const data = await resp.json();
+                const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'diet-tracker-export-' + new Date().toISOString().slice(0, 10) + '.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('📤 数据导出成功', 3000);
+            } catch (err) {
+                showToast('❌ 导出失败: ' + err.message, 4000);
+            }
+        }
+        async function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            e.target.value = '';
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+                if (!data.members && !data.records && !data.exercises) {
+                    showToast('❌ 文件格式不正确', 4000);
+                    return;
+                }
+                showConfirm('确认导入数据？已有数据会被覆盖（按ID合并）', async function () {
+                    try {
+                        const resp = await api('/api/import', {
+                            method: 'POST',
+                            body: JSON.stringify(data)
+                        });
+                        if (resp.error) {
+                            showToast('❌ 导入失败: ' + resp.error, 4000);
+                            return;
+                        }
+                        await loadAll();
+                        showToast('📥 数据导入成功', 3000);
+                    } catch (err) {
+                        showToast('❌ 导入失败: ' + err.message, 4000);
+                    }
+                });
+            } catch (err) {
+                showToast('❌ 文件解析失败', 4000);
+            }
+        }
+
+        // ---- Toast / Confirm ----
+        function showToast(msg, duration) {
+            duration = duration || 3000;
+            toast.value = {visible: true, message: msg};
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+                toast.value.visible = false;
+            }, duration);
+        }
+        function showConfirm(message, onConfirm, onCancel) {
+            confirmDlg.value = {
+                visible: true,
+                type: 'confirm',
+                message: message,
+                inputValue: '',
+                placeholder: '',
+                onConfirm: function () {
+                    confirmDlg.value.visible = false;
+                    if (onConfirm) onConfirm();
+                },
+                onCancel: function () {
+                    confirmDlg.value.visible = false;
+                    if (onCancel) onCancel();
+                }
+            };
+        }
+        function showPrompt(message, onConfirm, placeholder) {
+            confirmDlg.value = {
+                visible: true,
+                type: 'prompt',
+                message: message,
+                inputValue: '',
+                placeholder: placeholder || '',
+                onConfirm: function () {
+                    const val = confirmDlg.value.inputValue;
+                    confirmDlg.value.visible = false;
+                    if (onConfirm) onConfirm(val);
+                },
+                onCancel: function () {
+                    confirmDlg.value.visible = false;
+                }
+            };
+            setTimeout(function () {
+                const inp = document.querySelector('.dialog .dlg-input');
+                if (inp) inp.focus();
+            }, 100);
+        }
+        function showAlert(message, onOk) {
+            confirmDlg.value = {
+                visible: true,
+                type: 'alert',
+                message: message,
+                inputValue: '',
+                placeholder: '',
+                onConfirm: function () {
+                    confirmDlg.value.visible = false;
+                    if (onOk) onOk();
+                },
+                onCancel: function () {
+                    confirmDlg.value.visible = false;
+                }
+            };
+        }
+
+        onMounted(function () {
+            loadAll();
+            checkAdminStatus();
+        });
+
+        return {
+            members,
+            records,
+            exercises,
+            customMeals,
+            selectedDate,
+            todayStr,
+            tab,
+            statsMode,
+            statsData,
+            isAdmin,
+            adminUser,
+            newMemberName,
+            toast,
+            previewUrl,
+            goal,
+            dateParts,
+            todayIntake,
+            todayBurned,
+            netIntake,
+            usedPercent,
+            ringOffset,
+            mealSlots,
+            mealMeta,
+            mealHasRecords,
+            mealKcal,
+            mealMembers,
+            mealText,
+            mealImages,
+            getMemberColor,
+            memberAvatarChar,
+            memberAvatarBg,
+            todayRank,
+            familyToday,
+            fmtK,
+            shiftDate,
+            statsDays,
+            statsMax,
+            dayIn,
+            dayOut,
+            memberDailyIn,
+            memberDailyOut,
+            avgIn,
+            avgOut,
+            avgNet,
+            curRank,
+            curRankMax,
+            weekRank,
+            weekRankMax,
+            statsRangeLabel,
+            todayExerciseCount,
+            getMemberExercises,
+            sumExercises,
+            editor,
+            openEditor,
+            switchEditorMember,
+            editorRealImages,
+            perPerson,
+            saveRecord,
+            closeEditor,
+            confirmDeleteRecord,
+            previewFile,
+            handleFileSelect,
+            deleteImage,
+            recognizeCalories,
+            recognizeCaloriesFromText,
+            recognizeFoodContent,
+            countdown,
+            recognizeType,
+            exerciseSheet,
+            openExerciseSheet,
+            switchExerciseMember,
+            addExercise,
+            recognizeExerciseCalories,
+            startEditExercise,
+            saveEditExercise,
+            confirmDeleteExercise,
+            memberDay,
+            openMemberDay,
+            memberDayRecord,
+            memberDaySheetOpenEditor,
+            memberEditModal,
+            openMemberEditModal,
+            closeMemberEditModal,
+            saveMemberEditModal,
+            addMember,
+            removeMember,
+            changeMemberColor,
+            testNotifyMember,
+            testNotifyAll,
+            promptCustomMeal,
+            adminLoginShow,
+            adminLoginError,
+            adminLoginIsRegister,
+            adminLoginForm,
+            openAdminLogin,
+            adminLoginSubmit,
+            adminLogout,
+            resetPwdShow,
+            resetPwdStep2,
+            resetPwdForm,
+            resetPwdError,
+            openResetPwd,
+            fetchSecurityQuestion,
+            resetPwdSubmit,
+            exportData,
+            importData,
+            confirmDlg,
+            showConfirm,
+            showPrompt,
+            showToast,
+            loadToday
+        };
     }
-
-    async function deleteImage(imgId) {
-      await api('/api/images/' + imgId, { method: 'DELETE' });
-      await loadRecords();
-      const rec = getRecord(editor.value.date, editor.value.mealKey, editor.value.memberId);
-      if (rec) editor.value.images = [...rec.images];
-      else editor.value.images = [];
-    }
-
-    function previewImage(url) {
-      previewUrl.value = url;
-    }
-
-    function searchRecords() { loadRecords(); }
-    function resetSearch() { keyword.value = ''; loadRecords(); }
-
-    async function loadAll() {
-      await loadMembers();
-      await Promise.all([loadCustomMeals(), loadRecords()]);
-    }
-
-    onMounted(() => { loadAll(); });
-
-    watch(weekOffset, () => { loadAll(); });
-
-    return {
-      members, customMeals, records, keyword, showManage,
-      newMemberName, weekOffset, previewUrl,
-      editor, weekDays, weekLabel,
-      isDefaultMeal, getMealRowsForDate, getRecord,
-      prevWeek, nextWeek, goToday,
-      addMember, removeMember,
-      promptCustomMeal, removeCustomMeal,
-      openEditor, closeEditor, saveRecord,
-      handleFileSelect, handleDrop, deleteImage,
-      previewImage, searchRecords, resetSearch
-    };
-  }
 }).mount('#app');
 </script>
 </body>
